@@ -1,4 +1,4 @@
-﻿// Run against the local app with Chrome in an isolated headless profile.
+// Run against the local app with Chrome in an isolated headless profile.
 const {spawn} = require('node:child_process');
 const {mkdtempSync} = require('node:fs');
 const {join} = require('node:path');
@@ -47,17 +47,19 @@ async function verify() {
   const {targetId}=await call('Target.createTarget',{url:'about:blank'});
   session=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},session);
-  await call('Network.enable',{},session); await call('Network.setBlockedURLs',{urls:['https://images.unsplash.com/*']},session); await call('Page.navigate',{url:'http://localhost:3000'},session);
+  await call('Page.navigate',{url:'http://localhost:3000'},session);
   await until("document.querySelector('#openInvitation')?.disabled === false");
-  await until("document.querySelector('#welcomeFilm').currentTime > .2");
-  assert.deepEqual(await evaluate("[welcomeFilm.videoWidth,welcomeFilm.videoHeight]"),[1080,1920]);
-  assert.ok(await evaluate("document.querySelector('#welcomeFilm').currentSrc.includes('welcome-portrait.mp4')"));
-  assert.ok(await evaluate("document.querySelector('#welcomeFilm').clientHeight === innerHeight && document.querySelector('#welcomeFilm').clientWidth === innerWidth"));
-  assert.ok(await evaluate("document.querySelector('#albumShell').hidden"));
+  await until("document.querySelector('.intro-couple').naturalWidth > 0 && filmControl.textContent === 'Putar ulang'");
+  assert.equal(await evaluate("introNames.textContent"),await evaluate("coupleNames.textContent"));
+  assert.ok(await evaluate("welcome.clientHeight === innerHeight && welcome.scrollWidth === welcome.clientWidth && albumShell.hidden"));
+  await evaluate("filmControl.click(); filmControl.click()");
+  assert.equal(await evaluate("filmControl.textContent"),'Putar');
+  await evaluate("filmControl.click()");
+  assert.equal(await evaluate("filmControl.textContent"),'Jeda');
   await evaluate("document.querySelector('#enterAlbum').click()");
   assert.ok(await evaluate("document.querySelector('#welcome').getAnimations().length > 0 && document.querySelector('#albumShell').inert"));
   await until("document.querySelector('#welcome').hidden");
-  assert.ok(await evaluate("document.querySelector('#welcomeFilm').paused && document.querySelector('#welcome').hidden"));
+  assert.ok(await evaluate("document.querySelector('#welcome').hidden && !document.querySelector('.intro-couple').getAnimations().length"));
   const headerGeometry = () => evaluate(`['.plate','.plate-frame','.plate-caption','.sun','.palace','.couple','.woven'].map(selector => {
     const {x,y,width,height} = document.querySelector(selector).getBoundingClientRect();
     return [x + scrollX,y + scrollY,width,height].map(Math.round);
@@ -65,17 +67,7 @@ async function verify() {
   const coverHeader = await headerGeometry();
   await evaluate("document.querySelector('#openInvitation').click()");
   await until("!document.querySelector('#letter').hidden");
-  if (await evaluate("document.querySelector('#next').hash === '#story'")) {
-    await evaluate("document.querySelector('#next').click()");
-    await until("!document.querySelector('#story').hidden");
-    assert.equal(await evaluate("document.querySelector('#next').hash"), '#songket');
-    assert.ok(await evaluate("document.querySelector('.paper').getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.transform?.includes('rotateY')))"));
-    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},session);
-    await evaluate("document.querySelector('#prev').click()");
-    await until("!document.querySelector('#letter').hidden");
-    assert.equal(await evaluate("document.querySelector('.paper').getAnimations().length"),0);
-    await call('Emulation.setEmulatedMedia',{features:[]},session);
-  }
+  assert.equal(await evaluate("document.querySelector('#next').hash"), '#jalinan');
   let pages=0;
   while (!await evaluate("!document.querySelector('#collection').hidden")) {
     assert.deepEqual(await headerGeometry(),coverHeader);
@@ -94,33 +86,47 @@ async function verify() {
       for(const pair of pairs.values()) for(const index of pair) await flip(index);
       assert.equal(await evaluate("document.querySelectorAll('#tiles .matched').length"),6);
       assert.ok(await evaluate("document.querySelector('#motifAward').open"));
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#motifAward .award-emblem')).animationName"),'heart-bloom');
       await evaluate("document.querySelector('#motifAward button').click()");
       assert.equal(await evaluate("document.querySelector('#motifAward').open"),false);
     }
     if (await evaluate("!document.querySelector('#jalinan').hidden")) {
       const visited = () => evaluate("document.querySelectorAll('#pathCells .used').length");
       const select = id => evaluate("document.querySelectorAll('#pathCells button')["+id+"].click()");
-      await select(0);
-      assert.equal(await visited(),1);
-      await select(19);
-      await evaluate("document.querySelector('#undoPath').click()");
-      assert.equal(await visited(),1);
-      for (const id of [19,14,9,4,3,2,1,0,5,10,15,20,21,22,23,18,13,8,7,6,11,16,17,12]) await select(id);
-      assert.equal(await visited(),25);
-      assert.ok(await evaluate("document.querySelector('#pathBoard').classList.contains('reunited') && memory.stamps.includes('jalinan')"));
-      await until("document.querySelector('#pathAward').open");
-      assert.ok(await evaluate("document.querySelector('.reunion-portrait img').naturalWidth > 0"));
-      assert.equal(await evaluate("document.querySelector('#pathAwardTitle').textContent"),'Selamat!');
-      assert.equal(await evaluate("getComputedStyle(document.querySelector('.reunion-heart')).animationName"),'heart-bloom');
-      await evaluate("document.querySelector('#pathAward button').click()");
-      await until("!document.querySelector('#pathAward').open");
-      await evaluate("document.querySelector('#resetPath').click()");
-      assert.equal(await visited(),1);
+      assert.equal(await evaluate("document.querySelector('#next').hash"), '#details');
+      const solutions = [
+        [24,19,14,9,4,3,2,1,0,5,10,15,20,21,22,23,18,13,8,7,6,11,16,17,12],
+        [0,1,2,3,4,9,8,7,6,5,10,11,12,13,14,19,18,17,16,15,20,21,22,23,24],
+        [20,15,10,5,0,1,6,11,16,21,22,17,12,7,2,3,8,13,18,23,24,19,14,9,4]
+      ];
+      const startingCell = () => evaluate("Number(document.querySelector('#pathCells .used').dataset.cell)");
+      const seen = new Set();
+      for (let round = 0; round < solutions.length; round++) {
+        const start = await startingCell();
+        assert.ok(!seen.has(start));
+        seen.add(start);
+        const solution = solutions.find(route => route[0] === start);
+        await select(solution.at(-1));
+        assert.equal(await visited(),1);
+        await select(solution[1]);
+        await evaluate("document.querySelector('#undoPath').click()");
+        assert.equal(await visited(),1);
+        for (const id of solution.slice(1)) await select(id);
+        assert.equal(await visited(),25);
+        assert.ok(await evaluate("document.querySelector('#pathBoard').classList.contains('reunited') && memory.stamps.includes('jalinan')"));
+        await until("document.querySelector('#pathAward').open");
+        assert.ok(await evaluate("document.querySelector('#pathAward .reunion-portrait img').naturalWidth > 0"));
+        assert.equal(await evaluate("document.querySelector('#pathAwardTitle').textContent"),'Selamat!');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('#pathAward .award-emblem')).animationName"),'heart-bloom');
+        await evaluate("document.querySelector('#pathAward button').click()");
+        await until("!document.querySelector('#pathAward').open");
+        await evaluate("document.querySelector('#resetPath').click()");
+        assert.equal(await visited(),1);
+        assert.notEqual(await startingCell(),start);
+      }
     }
-    if (await evaluate("!document.querySelector('#gallery').hidden && !!document.querySelector('#photos button')")) {
-      await evaluate("document.querySelector('#photos button').click()");
-      assert.equal(await evaluate("document.querySelector('#preview').open"),true);
-      await evaluate("document.querySelector('#closePhoto').click()");
+    if (await evaluate("location.hash === '#details'")) {
+      assert.equal(await evaluate("document.querySelector('#next').hash"), '#songket');
     }
     console.log("Checking",await evaluate("location.hash")); const before=await evaluate('location.hash');
     await evaluate("document.querySelector('#next').click()");
@@ -128,6 +134,17 @@ async function verify() {
     assert.ok(++pages<100);
   }
   assert.deepEqual(await headerGeometry(),coverHeader);
+  assert.ok(await evaluate("openStory.hidden && !storyDialog.open"));
+  await evaluate("award('rsvp'); openStory.click()");
+  await until("storyDialog.open");
+  await until("document.querySelector('#rewardPhoto').naturalWidth === 1080");
+  assert.equal(await evaluate("document.querySelector('#rewardPhoto').naturalHeight"),1920);
+  assert.ok(await evaluate("document.querySelector('#downloadPhoto').href.startsWith('data:image/jpeg;')"));
+  await evaluate("document.querySelector('.story-close').click()");
+  assert.ok(await evaluate("!storyDialog.open && document.activeElement === openStory"));
+  await evaluate("openStory.click()");
+  assert.ok(await evaluate("storyDialog.open && !downloadPhoto.hidden"));
+  await evaluate("storyDialog.close()");
   const count=await evaluate("document.querySelector('#stampCount').textContent");
   await call('Page.reload',{},session);
   await until("document.querySelector('#openInvitation')?.disabled === false && document.querySelector('#albumShell').hidden");
@@ -136,10 +153,9 @@ async function verify() {
   assert.equal(await evaluate("document.querySelector('#stampCount').textContent"),count);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false},session);
   await call('Page.reload',{},session);
-  await until("document.querySelector('#welcomeFilm')?.currentTime > .2");
-  assert.ok(await evaluate("document.querySelector('#welcomeFilm').currentSrc.endsWith('/welcome.mp4') && document.querySelector('#welcomeFilm').clientWidth === innerWidth"));
-  assert.deepEqual(await evaluate("[welcomeFilm.videoWidth,welcomeFilm.videoHeight]"),[1920,1080]);
-  console.log('PASS: one visible leaf, forward navigation, narrow layout, motif matching, photo viewer, persisted stamps.');
+  await until("document.querySelector('.intro-palace').naturalWidth > 0 && introDate.textContent");
+  assert.ok(await evaluate("welcome.clientWidth === innerWidth && enterAlbum.getBoundingClientRect().bottom < innerHeight"));
+  console.log('PASS: one visible leaf, forward navigation, narrow layout, three ZIP boards, motif matching, Story export, persisted stamps.');
 }
 const timeout=setTimeout(()=>{browser.kill();console.error('Browser verification timed out');process.exit(1)},35000);
 connect().then(verify).catch(error=>{console.error(error);process.exitCode=1}).finally(()=>{clearTimeout(timeout);socket?.close();browser.kill()});

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#56242e">
+  <meta name="theme-color" content="#450e24">
   <title>Undangan Pernikahan · Annisa &amp; Satria</title>
   <link rel="stylesheet" href="/minang.css">
   <script src="/app.js" defer></script>
@@ -12,30 +12,47 @@
 </head>
 <body>
   <main id="welcome" aria-label="Pembuka undangan pernikahan">
-    <video id="welcomeFilm" muted playsinline preload="auto" aria-label="Intro pernikahan. Rumah Gadang, pengantin Minang, lalu nama kedua mempelai.">
-      <source media="(orientation: portrait)" src="/assets/welcome-portrait.mp4" type="video/mp4">
-      <source src="/assets/welcome.mp4" type="video/mp4">
-    </video>
-    <button type="button" id="filmControl" class="film-control" aria-label="Putar video pembuka">Putar</button>
-    <button class="primary" id="enterAlbum">Masuk ke album <span aria-hidden="true">→</span></button>
+    <div class="intro-layout">
+      <div class="intro-arch" aria-hidden="true">
+        <img class="intro-palace" src="/assets/rumah-gadang.png" alt="">
+        <img class="intro-couple" src="/assets/couple.png" alt="">
+      </div>
+      <div class="intro-copy">
+        <p>Undangan Pernikahan</p>
+        <h1 id="introNames">Annisa &amp; Satria</h1>
+        <p id="introDate"></p>
+        <button class="primary" id="enterAlbum">Masuk ke album <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <button type="button" id="filmControl" class="film-control">Putar</button>
   </main>
   <div id="albumShell" hidden>
+  <div class="page-edge edge-left" aria-hidden="true"><i class="butterfly"></i><i class="butterfly"></i></div>
+  <div class="page-edge edge-right" aria-hidden="true"><i class="butterfly"></i><i class="butterfly"></i></div>
   <header class="mast"><a class="brand" href="#top"><img src="/assets/minang-roof.svg" alt=""> Album Pernikahan</a><nav aria-label="Akses langsung"><a href="#details">Acara</a><a href="#rsvp">RSVP</a></nav></header>
   <main id="book">
     <aside class="plate" aria-label="Ilustrasi pengantin Minang">
-      <div class="plate-frame"><span class="plate-caption">UNDANGAN PERNIKAHAN</span><div class="sun"></div><img class="palace" src="/assets/rumah-gadang.png" alt="Istano Basa Pagaruyung"><img class="couple" src="/assets/couple.png" alt="Ilustrasi mempelai dalam busana adat Minang"><div class="woven"></div></div>
+      <div class="plate-frame">
+        <span class="plate-caption">UNDANGAN PERNIKAHAN</span>
+        <div class="sun">
+          <div class="portrait-inscription">
+            <span class="portrait-flourish" aria-hidden="true">✥</span>
+            <strong id="portraitNames"></strong>
+            <span id="portraitDate"></span>
+          </div>
+        </div>
+        <img class="palace" src="/assets/rumah-gadang.png" alt="Istano Basa Pagaruyung">
+        <img class="couple" src="/assets/couple.png" alt="Ilustrasi mempelai dalam busana adat Minang">
+        <div class="woven"></div>
+      </div>
+      <div class="garden" aria-hidden="true">
+        <i class="butterfly"></i><i class="butterfly"></i><i class="butterfly"></i>
+      </div>
     </aside>
     <div class="paper">
       <div class="page-meta"><span id="chapterName">Sampul</span><span id="folio"></span></div>
       <section id="top" class="leaf cover"><p class="dedication">Bismillahirrahmanirrahim</p><h1 id="coupleNames">Annisa &amp; Satria</h1><p id="coverDate"></p><div class="recipient">Kepada Yth.<strong id="guestName">Tamu Undangan</strong></div><button class="primary" id="openInvitation" disabled>Buka undangan <span>→</span></button></section>
       <section id="letter" class="leaf" hidden><p class="dedication">Assalamualaikum warahmatullahi wabarakatuh</p><h2>Dengan restu<br><em>keluarga kami.</em></h2><p>Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p><p class="signature" id="signature"></p></section>
-      <section id="story" class="leaf" hidden>
-        <p class="dedication" id="storyDate"></p>
-        <h2>Awal <em>kisah kami.</em></h2>
-        <p id="storyDescription"></p>
-        <p>Kini kami ingin merayakan hari pernikahan bersama orang-orang tersayang, termasuk Anda.</p>
-      </section>
-      <section id="songket" class="leaf" hidden><h2>Sepasang <em>motif.</em></h2><p>Balik dua keping songket. Temukan tiga pasangan untuk mendapat stempel penenun.</p><div id="tiles" class="tiles"></div><p class="feedback" id="matchStatus" role="status"></p><button class="quiet" id="shuffle">Acak &amp; main lagi</button></section>
       <section id="jalinan" class="leaf" hidden>
         <h2>Jalan <em>bertemu.</em></h2>
         <p>Antarkan Satria ke Annisa. Geser atau ketuk petak yang bersisian, lewati angka 1–6 berurutan, dan isi semua petak tepat sekali.</p>
@@ -45,29 +62,49 @@
           <span class="pawn groom" aria-hidden="true"><i></i></span>
         </div>
         <p id="pathStatus" role="status" class="feedback"></p>
-        <div class="path-actions"><button id="undoPath" class="quiet">← Satu langkah</button><button id="resetPath" class="quiet">Mulai ulang</button></div>
+        <div class="path-actions"><button id="undoPath" class="quiet">← Satu langkah</button><button id="resetPath" class="quiet">Acak &amp; mulai ulang</button></div>
       </section>
-      <section id="gallery" class="leaf" hidden><h2>Album <em>kenangan.</em></h2><p>Buka foto favoritmu untuk mencap lembar album.</p><div id="filters" class="filters"></div><div class="photos" id="photos"></div></section>
       <section id="details" class="leaf" hidden><h2>Hari <em>bahagia.</em></h2><p id="eventDate"></p><dl id="schedule"></dl><a class="action" id="mapLink" target="_blank" rel="noreferrer">Petunjuk arah ↗</a><p class="feedback" id="countdown"></p></section>
-      <section id="rsvp" class="leaf" hidden><h2>Konfirmasi <em>kehadiran.</em></h2><form id="rsvpForm"><label>Kehadiran<select name="status"><option value="attending">Insyaallah hadir</option><option value="not_attending">Berhalangan hadir</option></select></label><label>Jumlah tamu<select name="pax"></select></label><label>Catatan (opsional)<input name="note" maxlength="300"></label><button class="primary">Kirim konfirmasi</button><output aria-live="polite"></output></form></section>
-      <section id="wishes" class="leaf" hidden><h2>Ucapan <em>&amp; doa.</em></h2><form id="wishForm"><label>Nama Anda<input name="name" required maxlength="80"></label><label>Ucapan untuk mempelai<textarea name="message" minlength="3" maxlength="500" required></textarea></label><button class="primary">Kirim ucapan</button><output aria-live="polite"></output></form><div id="published"></div></section>
-      <section id="collection" class="leaf" hidden><h2>Kenang-<em>kenangan.</em></h2><p>Terima kasih telah membuka undangan kami. Stempel yang Anda kumpulkan tersimpan di perangkat ini.</p><div id="stamps" class="stamps"></div></section>
+      <section id="songket" class="leaf" hidden><h2>Sepasang <em>motif.</em></h2><p>Balik dua keping songket. Temukan tiga pasangan untuk mendapat stempel penenun.</p><div id="tiles" class="tiles"></div><p class="feedback" id="matchStatus" role="status"></p><button class="quiet" id="shuffle">Acak &amp; main lagi</button></section>
+      <section id="rsvp" class="leaf" hidden><h2>Kehadiran <em>&amp; doa.</em></h2><form id="rsvpForm"><label>Kehadiran<select name="status"><option value="attending">Insyaallah hadir</option><option value="not_attending">Berhalangan hadir</option></select></label><label>Jumlah tamu<select name="pax"></select></label><label>Catatan (opsional)<input name="note" maxlength="300"></label><label>Ucapan &amp; doa (opsional)<textarea name="message" minlength="3" maxlength="500"></textarea></label><button class="primary">Kirim konfirmasi</button><output aria-live="polite"></output></form><div id="published"></div></section>
+      <section id="collection" class="leaf" hidden>
+        <h2>Kenang-<em>kenangan.</em></h2>
+        <p>Terima kasih telah membuka undangan kami. Stempel yang Anda kumpulkan tersimpan di perangkat ini.</p>
+        <div id="stamps" class="stamps"></div>
+        <button id="openStory" class="primary" aria-haspopup="dialog" aria-controls="storyDialog" hidden>
+          <span class="story-thumb" aria-hidden="true"></span>
+          <span class="story-invite"><small>Semua stempel terkumpul</small><strong>Buka foto Story Anda</strong></span>
+          <span class="story-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
       <div id="loadStatus" role="status"></div>
       <footer class="turn" hidden><a id="prev">← Kembali</a><a id="next" class="primary">Selanjutnya →</a></footer>
     </div>
   </main>
   <footer class="colophon"><span id="stampCount" aria-live="polite"></span><a href="#collection">Lihat stempel ↗</a></footer>
   <dialog id="preview"><button id="closePhoto" aria-label="Tutup foto">×</button><img alt=""><p></p></dialog>
-  <dialog id="motifAward" aria-labelledby="awardTitle" aria-describedby="awardNote">
-    <div class="award-seal" aria-hidden="true">✿</div>
-    <h2 id="awardTitle">Stempel Penenun</h2>
-    <p id="awardNote">Ketiga pasangan motif songket berhasil Anda temukan. Stempel ini kini menjadi bagian dari koleksi Anda.</p>
-    <form method="dialog"><button class="primary" autofocus>Kembali ke album</button></form>
+  <dialog id="storyDialog" aria-labelledby="storyTitle">
+    <div class="story-heading"><h2 id="storyTitle">Foto Story Anda</h2><form method="dialog"><button class="story-close" aria-label="Tutup foto Story" autofocus>×</button></form></div>
+    <div id="storyStatus" role="status"></div>
+    <img id="rewardPhoto" alt="Kenang-kenangan pernikahan untuk IG Story" hidden>
+    <a id="downloadPhoto" class="primary" download="kenangan-pernikahan.jpg" hidden>Simpan foto Story</a>
+    <button id="retryPhoto" class="primary" hidden>Coba lagi</button>
   </dialog>
-  <dialog id="pathAward" aria-labelledby="pathAwardTitle" aria-describedby="pathAwardNote">
+  <dialog id="motifAward" class="award-dialog" aria-labelledby="awardTitle" aria-describedby="awardNote">
+    <div class="reunion-portrait" aria-hidden="true">
+      <img src="/assets/couple.png" alt="">
+      <span class="award-emblem">◇</span>
+    </div>
+    <div class="reunion-message">
+      <h2 id="awardTitle">Selamat!</h2>
+      <p id="awardNote">Anda berhasil menemukan ketiga pasangan motif songket. Stempel <strong>Penenun</strong> kini ada di koleksi Anda.</p>
+      <form method="dialog"><button class="primary" autofocus>Kembali ke album</button></form>
+    </div>
+  </dialog>
+  <dialog id="pathAward" class="award-dialog" aria-labelledby="pathAwardTitle" aria-describedby="pathAwardNote">
     <div class="reunion-portrait">
       <img src="/assets/couple.png" alt="Annisa dan Satria tersenyum dalam busana pengantin Minang">
-      <span class="reunion-heart" aria-hidden="true">♥</span>
+      <span class="award-emblem" aria-hidden="true">♥</span>
     </div>
     <div class="reunion-message">
       <h2 id="pathAwardTitle">Selamat!</h2>

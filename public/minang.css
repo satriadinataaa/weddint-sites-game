@@ -17,37 +17,93 @@
 
 .leaf { animation: none; }
 #welcome {
-  position:fixed; inset:0; z-index:10; overflow:hidden; isolation:isolate;
-  background:#35141f; color:#fbebd0;
+  position:fixed; inset:0; z-index:10; overflow:auto; isolation:isolate;
+  background:radial-gradient(ellipse at 30% 45%,#79243be8,#470f26f2 65%,#300a1bf5),
+    url('/assets/songket-weave.svg') center / 78px, #56132b;
+  color:#fbebd0;
 }
-#welcomeFilm { display:block; width:100%; height:100%; object-fit:cover; }
 #welcome::after {
-  content:''; position:absolute; inset:70% 0 0; pointer-events:none;
-  background:linear-gradient(transparent,#32151e88);
+  content:''; position:absolute; inset:12px; pointer-events:none; border:3px double #d9af718a; z-index:1;
+}
+.intro-layout {
+  position:relative; min-height:100dvh; display:grid; align-items:center; justify-items:end;
+}
+.intro-arch {
+  position:absolute; inset:0; overflow:hidden;
+  background:#bc7c66 url('/assets/taman-senja.jpg') center 31% / cover;
+}
+.intro-arch::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent 28%,#49122622 47%,#431023dd 72%,#370a21e8);
+}
+.intro-arch img { position:absolute; height:auto; }
+.intro-palace { width:min(67vw,142dvh); left:-1%; bottom:19%; }
+.intro-couple { width:min(57vw,99dvh); left:4%; bottom:0; }
+.intro-copy { position:relative; width:48%; padding:64px 4vw; text-align:center; text-shadow:0 2px 10px #360d20; }
+.intro-copy p { margin:0; }
+.intro-copy p:first-child { text-transform:uppercase; font-size:11px; letter-spacing:.28em; color:#f4d59f; }
+.intro-copy h1 { font:italic normal clamp(36px,6vw,90px)/1.06 var(--serif); margin:.26em 0; text-wrap:balance; overflow-wrap:anywhere; }
+#introDate { color:#efcd9f; font:normal clamp(14px,1.6vw,21px) var(--serif); }
+@media (max-aspect-ratio:1/1) {
+  .intro-layout { align-items:end; }
+  .intro-copy { width:100%; padding:22px 6vw max(4dvh,env(safe-area-inset-bottom),24px); }
+  .intro-arch { background-position:center top; }
+  .intro-arch::after { background:linear-gradient(180deg,transparent 44%,#4a102900 55%,#491127eb 76%,#370a21 100%); }
+  .intro-palace { width:min(111vw,92dvh); left:50%; translate:-50% 0; bottom:38%; }
+  .intro-couple { width:min(96vw,77dvh); left:50%; translate:-50% 0; bottom:24%; }
+  .intro-copy h1 { font-size:clamp(36px,10vw,66px); }
 }
 #enterAlbum {
-  position:absolute; bottom:max(4dvh,env(safe-area-inset-bottom),15px); left:50%; transform:translateX(-50%);
+  position:relative; margin-top:clamp(14px,3svh,32px);
   z-index:1; white-space:nowrap; border:1px solid #e7c788; border-radius:999px;
   padding:13px 28px; background:#542733ed; color:#ffedc9; box-shadow:0 4px 18px #28101b44;
 }
 #enterAlbum:hover { background:#67323d; }
 .film-control {
-  position:absolute; right:max(20px,env(safe-area-inset-right)); top:max(20px,env(safe-area-inset-top));
+  position:absolute; z-index:2; right:max(20px,env(safe-area-inset-right)); top:max(20px,env(safe-area-inset-top));
   padding:6px 15px; min-height:40px; border:1px solid #ead3a888; border-radius:999px;
   background:#3e2028b8; color:#ffedcd; font-size:12px;
 }
-@media (min-aspect-ratio:22/10), (max-aspect-ratio:4/10) {
-  #welcomeFilm { object-fit:contain; background:radial-gradient(ellipse at center,#793e44,#35141f); }
+#storyDialog {
+  width:min(400px,92vw); max-height:92dvh; overflow:auto; padding:18px;
+  border:1px solid #d5af79; border-radius:14px; background:#501329; color:#ffeace;
 }
-#motifAward { width:min(385px,90vw); padding:38px 28px 29px; border:1px solid #bd9958; background:var(--paper) url('/assets/songket-border.svg') top center/65px 20px repeat-x; }
-#motifAward h2 { margin:16px 0 8px; color:var(--wine); font:normal 35px var(--serif); }
-#motifAward p { margin:10px 0 22px; font-size:14px; }
-#motifAward button { justify-self:center; margin:auto; padding:11px 20px; background:var(--wine); font-size:13px; }
-.award-seal { width:74px; height:74px; display:grid; place-items:center; margin:auto; border:4px double #ad8245; border-radius:50%; color:#783b3f; font:42px var(--serif); background:#efdab4; }
-@media (prefers-reduced-motion:no-preference) {
-  #motifAward[open] .award-seal { animation:seal-arrive .55s ease-out; }
-  @keyframes seal-arrive { from { transform:translateY(-8px) scale(1.15); opacity:.4; } to { transform:none; opacity:1; } }
+#storyDialog h2 { margin:0; font:normal 26px var(--serif); }
+.story-heading { display:flex; align-items:center; justify-content:space-between; }
+#storyDialog .story-close { margin:0; background:transparent; color:inherit; font-size:26px; padding:4px 10px; }
+#rewardPhoto { display:block; width:auto; height:auto; max-width:100%; max-height:64dvh; margin:12px auto; }
+#storyStatus:not(:empty) { margin:1rem 0; }
+#openStory {
+  position:relative; isolation:isolate; overflow:hidden; width:100%; margin-top:20px;
+  display:flex; gap:14px; align-items:center; justify-content:flex-start; text-align:left;
+  padding:12px 16px; color:#491426; border:1px solid #fff0c8; border-radius:14px;
+  background:linear-gradient(110deg,#e3af6f,#ffedc6 46%,#e9c083);
+  box-shadow:inset 0 0 0 3px #b47b462e,0 4px 16px #2d081e55;
 }
+.story-thumb {
+  flex:none; width:36px; aspect-ratio:9/14; border:2px solid #fff5df;
+  border-radius:9px 9px 3px 3px; transform:rotate(-7deg); box-shadow:1px 3px 5px #54213655;
+  background:url('/assets/couple.png') center bottom / 100% auto no-repeat,
+             url('/assets/taman-senja.jpg') center / cover;
+}
+.story-invite { display:grid; gap:3px; }
+.story-invite small { font-size:11px; font-weight:550; letter-spacing:.03em; }
+.story-invite strong { font:600 clamp(18px,2.3vw,23px)/1.15 var(--serif); }
+.story-arrow {
+  flex:none; margin-left:auto; width:32px; height:32px; display:grid; place-items:center;
+  background:#58182c; color:#fff0ca; border-radius:50%; font-size:18px;
+}
+#openStory:hover { background:linear-gradient(110deg,#f1c38c,#fff4d6 46%,#efcb96); }
+#openStory:focus-visible { outline:3px solid #fff2c9; outline-offset:4px; }
+@media(prefers-reduced-motion:no-preference) {
+  #openStory::before {
+    content:''; position:absolute; z-index:-1; inset:0; pointer-events:none;
+    background:linear-gradient(110deg,transparent 39%,#ffffff9c 50%,transparent 61%);
+    transform:translateX(-110%); animation:story-glint 1.4s .35s ease-out 2;
+  }
+  @keyframes story-glint { to {transform:translateX(110%)} }
+}
+#downloadPhoto { border-color:#caa470; }
 
 
 /* Cloth cover, gilt binding and a progress thread along the paper edge. */
@@ -68,8 +124,38 @@
 .plate { border-radius:5px 0 0 4px; background:radial-gradient(ellipse at 50% 60%,#a56456,#733744 53%,#43212d); }
 .plate-frame { border-radius:46% 46% 2px 2px / 18% 18% 2px 2px; background:radial-gradient(ellipse at 50% 12%,#b281551c,transparent 52%); }
 .plate-frame::before { border-radius:inherit; }
+.plate-frame { container-type:size; }
 .plate-caption { z-index:1; }
 .sun { border:1px solid #ddc38c; box-shadow:0 0 0 7px #9e6c5055,0 0 0 8px #cead765e; }
+.plate-frame .sun {
+  left:50%; top:14%; transform:translateX(-50%); width:min(73cqw,69cqh,340px);
+  aspect-ratio:1.85;
+  container-type:inline-size;
+  background:radial-gradient(ellipse at 50% 32%,#f4dca8,#d5ad77 52%,#ab7754 90%);
+}
+.sun::before,.sun::after {
+  content:''; position:absolute; width:28%; aspect-ratio:1;
+  bottom:-3%; left:-3%; pointer-events:none;
+  background:url('/assets/dahlia-songket.png') center / contain no-repeat;
+}
+.sun::after { left:auto; right:-3%; transform:scaleX(-1); }
+.portrait-inscription {
+  position:absolute; inset:4% 8% 10%; text-align:center;
+  display:grid; justify-items:center; align-content:center;
+  color:#50172b; line-height:1.18; overflow-wrap:anywhere;
+}
+#portraitNames { font:italic 500 clamp(17px,10.5cqw,36px)/1.1 var(--serif); text-wrap:balance; }
+#portraitDate { margin-top:.5em; font:600 clamp(10px,4.05cqw,16px)/1.25 system-ui,sans-serif; }
+.portrait-flourish { display:flex; align-items:center; gap:.35em; color:#864626; font-size:clamp(11px,5.6cqw,21px); }
+.portrait-flourish::before,.portrait-flourish::after { content:''; width:1.7em; height:1px; background:currentColor; }
+.plate-frame .palace { max-height:34%; }
+@media(max-width:700px) {
+  .plate { min-height:285px; }
+  .plate-caption { top:6%; }
+  .plate-frame .sun { top:14%; width:min(60cqw,74cqh); }
+  .plate-frame .palace { max-height:40%; }
+  .plate-frame .couple { height:46%; }
+}
 .paper {
   position:relative; border-radius:0 15px 10px 0;
   background:radial-gradient(ellipse at 100% 0%,#f1ddbd77,transparent 42%),
@@ -107,10 +193,10 @@
 #thread .vertical { height:calc(20% + 4px); width:4px; transform:translate(-2px,-2px); }
 .pawn { position:absolute; pointer-events:none; width:17%; height:19%; transform:translate(-50%,-50%); filter:drop-shadow(0 2px 2px #633d3a55); }
 .pawn.bride,.groom i { background-image:url('/assets/couple.png'); background-size:200% 100%; background-repeat:no-repeat; }
-.pawn.bride { left:50%; top:50%; background-position:left; }
+.pawn.bride { left:var(--finish-x); top:50%; background-position:left; }
 .pawn.groom { transition:left .26s ease,top .26s ease; }
 .groom i { display:block; width:100%; height:100%; background-position:right; }
-.reunited .bride { left:54%; }
+.reunited .bride { left:calc(var(--finish-x) + 4%); }
 .reunited { box-shadow:0 0 0 3px #d6b878; }
 .path-actions { display:flex; gap:8px; }
 .path-actions button:disabled { opacity:.5; }
@@ -125,7 +211,7 @@
 }
 @media(prefers-reduced-motion:reduce){ .pawn.groom,.page-meta::after { transition:none; } }
 
-#pathAward {
+.award-dialog {
   width:min(390px,90vw); padding:0; max-height:90dvh; overflow:auto;
   border:1px solid #c69c57; border-radius:12px; box-shadow:0 18px 70px #39111e55;
 }
@@ -138,7 +224,7 @@
   content:''; position:absolute; inset:0; background:url('/assets/songket-weave.svg') center/80px; opacity:.12;
 }
 .reunion-portrait img { width:95%; height:auto; z-index:1; }
-.reunion-heart {
+.award-emblem {
   position:absolute; top:38%; left:50%; transform:translateX(-50%);
   font:26px Georgia,serif; color:#ffdea7;
 }
@@ -147,10 +233,97 @@
 .reunion-message p { margin:10px 0 20px; font-size:14px; }
 .reunion-message .primary { margin:auto; padding:11px 22px; background:var(--wine); font-size:13px; border-radius:999px; }
 @media(prefers-reduced-motion:no-preference) {
-  #pathAward[open] { animation:reunion-open .45s ease-out both; }
-  #pathAward[open] img { animation:portrait-rise .65s ease-out both; }
-  #pathAward[open] .reunion-heart { animation:heart-bloom .65s .18s ease-out both; }
+  .award-dialog[open] { animation:reunion-open .45s ease-out both; }
+  .award-dialog[open] img { animation:portrait-rise .65s ease-out both; }
+  .award-dialog[open] .award-emblem { animation:heart-bloom .65s .18s ease-out both; }
   @keyframes reunion-open { from {opacity:0; transform:translateY(14px) scale(.96)} to {opacity:1; transform:none} }
   @keyframes portrait-rise { from {opacity:.2; transform:translateY(16px)} to {opacity:1; transform:none} }
   @keyframes heart-bloom { from {opacity:0; transform:translate(-50%,8px) scale(.6)} to {opacity:1; transform:translate(-50%,0) scale(1)} }
+}
+
+/* Maroon cloth, warm ivory type and gold leaf edging. */
+#albumShell {
+  background:
+    linear-gradient(110deg,#310a1df2,#65152edb 56%,#370b20f2),
+    url('/assets/songket-weave.svg') center / 78px, #58132b;
+}
+.mast,.colophon { color:#f4dab8; border-color:#cba26c77; }
+.brand,.mast nav a { color:#ffebcd; }
+.mast nav a { border-color:#cba26c88; }
+.brand img { filter:brightness(0) saturate(100%) invert(85%) sepia(23%) saturate(708%); }
+.plate { background:radial-gradient(ellipse at 50% 54%,#a65850,#781f39 59%,#390b20); }
+.paper {
+  background:radial-gradient(ellipse at 90% 4%,#77263e80,transparent 60%),
+    linear-gradient(100deg,#490e22,#64192f 8%,#581328 70%,#450e24);
+  color:#ffebdc;
+  --line:#b7896780;
+}
+.paper::before {
+  content:''; position:absolute; inset:0 0 auto; height:10px; opacity:.7;
+  background:url('/assets/songket-border.svg') center / 60px 20px repeat-x;
+  pointer-events:none; border-radius:inherit;
+}
+.paper .leaf :is(h1,h2),.paper .recipient strong { color:#fff3df; }
+.paper :is(.page-meta,.dedication,.signature,em,.feedback,output,dt,label),
+.paper .cover #coverDate { color:#f1cf9f; }
+.paper .page-meta::after { background:#e3b16f; }
+.paper .recipient { background:linear-gradient(90deg,#d89e6a20,transparent); }
+.paper :is(input,textarea,select,.stamps button) { color:#4f1829; }
+.paper :is(.action,.primary) {
+  border:1px solid #efcb90; color:#471426;
+  background:linear-gradient(115deg,#f7dfb6,#e6bd83);
+}
+.paper :is(.action,.primary):hover { background:#ffebc9; }
+.paper .quiet { border-color:#d9af7d99; color:#ffe4c2; }
+.paper .tiles .matched { color:#4f1829; }
+.garden { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.garden::before,.garden::after,#welcome::before {
+  content:''; position:absolute; pointer-events:none;
+  width:52%; aspect-ratio:800 / 732;
+  background:url('/assets/dahlia-songket.png') left bottom / contain no-repeat;
+}
+.garden::before { left:-1%; bottom:0; }
+.garden::after { width:32%; top:0; right:-1%; transform:rotate(180deg); }
+#welcome::before { width:clamp(95px,22vmin,260px); left:0; bottom:0; z-index:1; }
+.butterfly {
+  display:block; position:absolute; left:9%; top:38%; width:12%; max-width:65px;
+  aspect-ratio:3 / 2; transform:rotate(-22deg); --drift:30px;
+}
+.butterfly:nth-child(2) { left:auto; right:8%; top:51%; width:9%; --drift:-24px; }
+.butterfly:nth-child(3) { left:20%; top:23%; width:6%; --drift:16px; }
+.butterfly::before {
+  content:''; position:absolute; inset:0;
+  background:url('/assets/kupu-emas.png') center / contain no-repeat;
+}
+.page-edge { display:none; }
+@media(min-width:900px) {
+  .page-edge {
+    display:block; position:fixed; top:80px; bottom:0;
+    width:max(4%,calc((100% - 1180px) / 2)); overflow:hidden; pointer-events:none;
+  }
+  .edge-left { left:0; }
+  .edge-right { right:0; transform:scaleX(-1); }
+  .page-edge .butterfly { left:14%; top:28%; width:50%; max-width:74px; --drift:6px; }
+  .page-edge .butterfly:nth-child(2) { left:39%; right:auto; top:72%; width:34%; max-width:49px; --drift:-5px; }
+  .edge-right .butterfly { top:47%; animation-delay:-3s; }
+  .edge-right .butterfly:nth-child(2) { top:17%; animation-delay:-6s; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .butterfly { animation:garden-flight 9s ease-in-out infinite; }
+  .butterfly:nth-child(2) { animation-delay:-4s; animation-duration:12s; }
+  .butterfly:nth-child(3) { animation-delay:-7s; animation-duration:11s; }
+  .butterfly::before { animation:wingbeat .84s ease-in-out infinite alternate; }
+  .butterfly:nth-child(2)::before { animation-delay:-.35s; }
+  @keyframes garden-flight {
+    0%,100% { transform:translate(0,0) rotate(-22deg); }
+    32% { transform:translate(var(--drift),-28px) rotate(12deg); }
+    68% { transform:translate(2px,-42px) rotate(-30deg); }
+  }
+  @keyframes wingbeat { from {transform:scaleX(.58)} to {transform:scaleX(1)} }
+}
+@media(max-width:700px) {
+  .garden::before { width:34%; }
+  .garden::after { width:24%; }
+  .butterfly { width:9%; }
+  .paper::before { height:5px; }
 }

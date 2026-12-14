@@ -83,7 +83,15 @@ const server = http.createServer(async (req, res) => {
       const pax = Number(input.pax); const status = input.status === 'attending' ? 'attending' : 'not_attending';
       if (!guest || !Number.isInteger(pax) || pax < 0 || pax > guest.maxPax || (status === 'attending' && pax < 1)) return json(res, 400, { error: 'Data RSVP tidak valid.' });
       const existing = store.rsvps.find(r => r.guestId === guest.id); const record = { id: existing?.id || id('rsvp'), guestId: guest.id, guestName: guest.displayName, status, pax, note: String(input.note || '').slice(0, 300), updatedAt: new Date().toISOString() };
-      if (existing) Object.assign(existing, record); else store.rsvps.push(record); saveStore(); return json(res, 200, { ok: true, rsvp: record });
+      const message = String(input.message || '').trim();
+      if (message && (message.length < 3 || message.length > 500)) return json(res, 400, { error: 'Isi ucapan dengan 3?500 karakter.' });
+      if (existing) Object.assign(existing, record);
+      else store.rsvps.push(record);
+      if (message && !store.guestbook.some(wish => wish.guestId === guest.id && wish.message === message)) {
+        store.guestbook.push({ id: id('wish'), guestId: guest.id, name: guest.displayName, message, status: 'pending', createdAt: record.updatedAt });
+      }
+      saveStore();
+      return json(res, 200, { ok: true, rsvp: record, message: message ? 'Konfirmasi tersimpan. Ucapan Anda menunggu moderasi.' : 'Konfirmasi kehadiran Anda tersimpan.' });
     }
     if (pathname === '/api/guestbook' && req.method === 'POST') {
       const input = await body(req); const guest = store.guests.find(g => g.token === input.token && g.active); const name = String(input.name || guest?.displayName || '').trim(); const message = String(input.message || '').trim();

@@ -1,14 +1,17 @@
 ﻿// A single continuous thread connects both portraits on a five-by-five loom.
 (() => {
   const size = 5;
-  const stops = [24, 4, 0, 21, 8, 12];
-  const start = stops[0];
-  const finish = stops.at(-1);
+  const routes = [
+    [24, 4, 0, 21, 8, 12],
+    [0, 9, 5, 14, 15, 24],
+    [20, 0, 16, 7, 18, 4]
+  ];
+  let stops, finish, path;
+  const remainingRoutes = new Set();
   const board = $('#pathBoard');
   const cells = $('#pathCells');
   const groom = board.querySelector('.groom');
   const thread = $('#thread');
-  let path = [start];
   let activePointer = null;
   let stride;
   let awardTimer;
@@ -78,15 +81,29 @@
     }
   }
 
-  for (let id = 0; id < size * size; id++) {
-    const checkpoint = stops.indexOf(id) + 1;
-    const cell = document.createElement('button');
-    cell.type = 'button';
-    cell.dataset.cell = id;
-    cell.setAttribute('aria-label', 'Baris ' + (row(id)+1) + ', kolom ' + (col(id)+1) + (checkpoint ? ', angka ' + checkpoint : ''));
-    if (checkpoint) cell.append(element('b', checkpoint));
-    cell.onclick = event => { if (event.detail === 0) step(id); };
-    cells.append(cell);
+  function dealRoute() {
+    clearTimeout(awardTimer);
+    if (!remainingRoutes.size) routes.forEach(route => remainingRoutes.add(route));
+    const choices = [...remainingRoutes].filter(route => route !== stops);
+    stops = choices[Math.floor(Math.random() * choices.length)];
+    remainingRoutes.delete(stops);
+    finish = stops.at(-1);
+    path = [stops[0]];
+    const bride = board.querySelector('.bride');
+    bride.style.setProperty('--finish-x', (col(finish) * 20 + 10) + '%');
+    bride.style.top = (row(finish) * 20 + 10) + '%';
+    cells.replaceChildren();
+    for (let id = 0; id < size * size; id++) {
+      const checkpoint = stops.indexOf(id) + 1;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.dataset.cell = id;
+      cell.setAttribute('aria-label', 'Baris ' + (row(id)+1) + ', kolom ' + (col(id)+1) + (checkpoint ? ', angka ' + checkpoint : ''));
+      if (checkpoint) cell.append(element('b', checkpoint));
+      cell.onclick = event => { if (event.detail === 0) step(id); };
+      cells.append(cell);
+    }
+    render();
   }
   function pointerStep(event) {
     const cell = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cell]');
@@ -108,6 +125,6 @@
     cells.children[path.at(-1)].focus({preventScroll:true});
   };
   $('#undoPath').onclick = () => { if (path.length > 1) path.pop(); render(); };
-  $('#resetPath').onclick = () => { clearTimeout(awardTimer); path = [start]; render(); };
-  render();
+  $('#resetPath').onclick = dealRoute;
+  dealRoute();
 })();
