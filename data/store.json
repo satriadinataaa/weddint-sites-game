@@ -1,0 +1,151 @@
+{
+  "settings": {
+    "coupleNames": "Annisa & Satria",
+    "headline": "Our next great adventure starts here.",
+    "description": "Dua perjalanan, satu tujuan. Temani kami merayakan hari ketika semua rute membawa kami pulang.",
+    "eventDate": "2027-03-14T08:00:00+07:00",
+    "ceremonyTime": "08:00 - 10:00 WIB",
+    "receptionTime": "11:00 - 14:00 WIB",
+    "venue": "The Langit Garden, Jakarta Selatan",
+    "address": "Jl. Senopati No. 88, Jakarta Selatan",
+    "mapUrl": "https://maps.google.com/?q=The+Langit+Garden+Jakarta",
+    "heroImage": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=85"
+  },
+  "guests": [
+    {
+      "id": "guest-001",
+      "displayName": "Sahabat Perjalanan",
+      "token": "nara-raka",
+      "maxPax": 2,
+      "active": true
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-1",
+      "date": "2019 — START",
+      "title": "First checkpoint",
+      "description": "Satu kopi, satu obrolan panjang, dan sebuah rute baru yang belum kami tahu ujungnya.",
+      "status": "published",
+      "sortOrder": 1
+    },
+    {
+      "id": "story-2",
+      "date": "2021 — DETOUR",
+      "title": "Finding our rhythm",
+      "description": "Dari road trip spontan sampai hari-hari biasa yang terasa seperti petualangan kecil.",
+      "status": "published",
+      "sortOrder": 2
+    },
+    {
+      "id": "story-3",
+      "date": "2024 — SUMMIT",
+      "title": "The question",
+      "description": "Di bawah langit sore, Raka bertanya. Nara menjawab dengan senyum yang sama.",
+      "status": "published",
+      "sortOrder": 3
+    },
+    {
+      "id": "story-4",
+      "date": "2026 — NEXT STOP",
+      "title": "The wedding day",
+      "description": "Checkpoint berikutnya ada di depan mata. Kami ingin merayakannya bersama orang-orang tersayang.",
+      "status": "published",
+      "sortOrder": 4
+    }
+  ],
+  "gallery": [
+    {
+      "id": "photo-1",
+      "category": "Road trips",
+      "caption": "A little detour in Ubud",
+      "imageUrl": "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 1
+    },
+    {
+      "id": "photo-2",
+      "category": "Road trips",
+      "caption": "Sunset, always",
+      "imageUrl": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 2
+    },
+    {
+      "id": "photo-3",
+      "category": "Us",
+      "caption": "The everyday kind of magic",
+      "imageUrl": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 3
+    },
+    {
+      "id": "photo-4",
+      "category": "Us",
+      "caption": "Keep going together",
+      "imageUrl": "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 4
+    },
+    {
+      "id": "photo-5",
+      "category": "Little things",
+      "caption": "A table for two",
+      "imageUrl": "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 5
+    },
+    {
+      "id": "photo-6",
+      "category": "Little things",
+      "caption": "Home is a feeling",
+      "imageUrl": "https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=1200&q=80",
+      "status": "published",
+      "sortOrder": 6
+    }
+  ],
+  "rsvps": [
+    {
+      "id": "rsvp-f3856c139c",
+      "guestId": "guest-001",
+      "guestName": "Sahabat Perjalanan",
+      "status": "attending",
+      "pax": 1,
+      "note": "",
+      "updatedAt": "2026-12-14T04:59:58.432Z"
+    }
+  ],
+  "guestbook": [
+    {
+      "id": "wish-7da8e9a328",
+      "guestId": "guest-001",
+      "name": "satria",
+      "message": "asik",
+      "status": "pending",
+      "createdAt": "2026-12-14T05:10:30.267Z"
+    }
+  ],
+  "audit": [
+    {
+      "id": "audit-5a9562c762",
+      "action": "update",
+      "entity": "settings",
+      "entityId": "settings",
+      "timestamp": "2026-11-02T05:36:21.920Z"
+    },
+    {
+      "id": "audit-8884c40f64",
+      "action": "create",
+      "entity": "gallery",
+      "entityId": "photo-c04aafb1c9",
+      "timestamp": "2026-11-02T05:42:26.236Z"
+    },
+    {
+      "id": "audit-9775648b58",
+      "action": "delete",
+      "entity": "gallery",
+      "entityId": "photo-c04aafb1c9",
+      "timestamp": "2026-11-02T05:42:26.248Z"
+    }
+  ]
+}
