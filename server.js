@@ -9,7 +9,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'store.json');
 const PORT = Number(process.env.PORT || 3000);
-const hosted = Boolean(process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN);
+const hosted = Boolean(process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const ADMIN_USER = process.env.ADMIN_USER || (hosted ? undefined : 'admin');
 const ADMIN_PASS = process.env.ADMIN_PASS || (hosted ? undefined : 'weddingjourney');
 
@@ -52,6 +52,15 @@ const { localStorage, privateStorage } = require('./storage');
 const storage = hosted
   ? privateStorage(require('@vercel/blob'), () => JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')))
   : localStorage(DATA_FILE, () => structuredClone(seed));
+// Read-only copy of the bundled data, so the invitation still opens if Blob is unreachable.
+const bundled = localStorage(DATA_FILE, () => structuredClone(seed));
+
+// Vercel sends a per-request OIDC token for Blob stores connected with BLOB_STORE_ID.
+function blobAuth(req) {
+  const oidcToken = req.headers['x-vercel-oidc-token'];
+  const storeId = process.env.BLOB_STORE_ID;
+  return oidcToken && storeId ? { oidcToken, storeId } : {};
+}
 
 function result(status, data, submission) { return { status, data, submission }; }
 function id(prefix) { return `${prefix}-${crypto.randomBytes(5).toString('hex')}`; }
@@ -131,7 +140,16 @@ async function handler(req, res) {
     if (!url.pathname.startsWith('/api/')) return serve(res, url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
     const write = req.method !== 'GET';
     const input = write ? (req.body ?? await body(req)) : {};
-    const response = await storage.run(write, state => api(state, req.method, url, input));
+    const apply = state => api(state, req.method, url, input);
+    let response;
+    try {
+      response = await storage.run(write, apply, hosted ? blobAuth(req) : undefined);
+    } catch (error) {
+      if (!hosted) throw error;
+      console.error('Blob storage failed:', error.message);
+      if (write) return json(res, 503, { error: 'Penyimpanan sedang tidak tersedia. Coba kirim kembali nanti.' });
+      response = await bundled.run(false, apply);
+    }
     return json(res, response.status, response.data);
   } catch (error) {
     console.error(error.message);

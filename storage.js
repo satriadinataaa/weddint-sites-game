@@ -28,11 +28,11 @@ function localStorage(filename, initial) {
 }
 
 function privateStorage(blob, initial) {
-  const options = { access: 'private' };
-  const jsonOptions = { ...options, contentType: 'application/json', addRandomSuffix: false };
+  const baseOptions = { access: 'private' };
+  const baseJsonOptions = { ...baseOptions, contentType: 'application/json', addRandomSuffix: false };
   // Submission files are immutable. Only the small index needs an uncached read.
   const cache = new Map();
-  async function submission(file) {
+  async function submission(file, options) {
     if (cache.has(file)) return cache.get(file);
     const object = await blob.get(file, options);
     if (!object) throw new Error('Berkas pengiriman tidak ditemukan.');
@@ -42,12 +42,12 @@ function privateStorage(blob, initial) {
     return data;
   }
 
-  async function readState(index) {
+  async function readState(index, options) {
     const files = new Set(collections.flatMap(key => index[key].map(row => row.file).filter(Boolean)));
     const docs = new Map();
     const paths = [...files];
     for (let i = 0; i < paths.length; i += 16) {
-      await Promise.all(paths.slice(i, i + 16).map(async file => docs.set(file, await submission(file))));
+      await Promise.all(paths.slice(i, i + 16).map(async file => docs.set(file, await submission(file, options))));
     }
     const state = structuredClone(index);
     for (const key of collections) {
@@ -61,11 +61,14 @@ function privateStorage(blob, initial) {
   }
 
   return {
-    async run(write, apply) {
+    // auth carries this request's Vercel OIDC token and store id, when the platform sends them.
+    async run(write, apply, auth = {}) {
+      const options = { ...baseOptions, ...auth };
+      const jsonOptions = { ...baseJsonOptions, ...auth };
       for (let attempt = 0; attempt < 8; attempt++) {
         const current = await blob.get(INDEX, { ...options, useCache: false });
         const index = current ? await new Response(current.stream).json() : initial();
-        const state = await readState(index);
+        const state = await readState(index, options);
         const result = apply(state);
         if (!write || result.status >= 300) return result;
 
@@ -96,7 +99,7 @@ function privateStorage(blob, initial) {
           const conflict = error instanceof blob.BlobPreconditionFailedError ||
             (!current && /already exists/i.test(error.message));
           if (!conflict) throw error;
-          if (file) await blob.del(file);
+          if (file) await blob.del(file, options);
           await delay((attempt + 1) * (15 + Math.random() * 35));
         }
       }
