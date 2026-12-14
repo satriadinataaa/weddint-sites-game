@@ -213,16 +213,15 @@ async function preparePhoto() {
   $('#retryPhoto').hidden = true;
   $('#storyStatus').textContent = 'Menyiapkan foto…';
   try {
-    // Phones can reject img.decode() (Safari always does for SVG, others under memory
-    // pressure) and mobile networks drop requests, so an image counts as ready once it
-    // loads, gets one retry, and resolves to null instead of failing the whole photo.
+    // Phones can reject img.decode(), and Safari may never settle it, so an image counts as
+    // ready as soon as it loads. A failed load gets one retry and then resolves to null
+    // instead of failing the whole photo.
     function loadOnce(src) {
       return new Promise(resolve => {
         const image = new Image();
         const timer = setTimeout(() => resolve(null), 20000);
-        image.onload = async () => {
+        image.onload = () => {
           clearTimeout(timer);
-          try { await image.decode(); } catch {}
           resolve(image.naturalWidth ? image : null);
         };
         image.onerror = () => { clearTimeout(timer); resolve(null); };
@@ -232,8 +231,22 @@ async function preparePhoto() {
     async function artwork(filename) {
       return await loadOnce('/assets/' + filename) || await loadOnce('/assets/' + filename + '?retry=' + Date.now());
     }
-    const [weave, flowers, butterfly, landscape, couple, palace] = await Promise.all([
-      artwork('songket-weave.svg'), artwork('dahlia-songket.png'), artwork('kupu-emas.png'),
+    // No SVG goes onto this canvas: Safari can treat a canvas holding an SVG image as
+    // tainted and then refuses to export it. The songket weave is drawn as a tile instead.
+    const weave = document.createElement('canvas');
+    weave.width = weave.height = 96;
+    const tile = weave.getContext('2d');
+    tile.strokeStyle = '#e8cba0';
+    tile.lineWidth = .8;
+    for (const [w, h, alpha] of [[26, 38, 1], [14, 21, .7]]) {
+      tile.globalAlpha = alpha;
+      tile.beginPath();
+      tile.moveTo(48, 48 - h); tile.lineTo(48 + w, 48); tile.lineTo(48, 48 + h); tile.lineTo(48 - w, 48);
+      tile.closePath();
+      tile.stroke();
+    }
+    const [flowers, butterfly, landscape, couple, palace] = await Promise.all([
+      artwork('dahlia-songket.png'), artwork('kupu-emas.png'),
       artwork('taman-senja.jpg'), artwork('couple.png'), artwork('rumah-gadang.png')
     ]);
     // The couple is the point of the photo; every other image is decoration.
@@ -250,12 +263,10 @@ async function preparePhoto() {
     wine.addColorStop(1, '#310a1c');
     ctx.fillStyle = wine;
     ctx.fillRect(0, 0, 1080, 1920);
-    if (weave) {
-      ctx.globalAlpha = 0.18;
-      ctx.fillStyle = ctx.createPattern(weave, 'repeat');
-      ctx.fillRect(0, 0, 1080, 1920);
-      ctx.globalAlpha = 1;
-    }
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = ctx.createPattern(weave, 'repeat');
+    ctx.fillRect(0, 0, 1080, 1920);
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = '#dbb273';
     ctx.lineWidth = 3;
     ctx.strokeRect(34, 34, 1012, 1852);
@@ -350,8 +361,10 @@ async function preparePhoto() {
     $('#rewardPhoto').hidden = false;
     link.hidden = false;
     $('#storyStatus').textContent = '';
-  } catch {
-    $('#storyStatus').textContent = 'Foto belum berhasil dimuat.';
+  } catch (error) {
+    // The error name helps tell a device problem apart from a missing image.
+    console.error('Story photo failed:', error);
+    $('#storyStatus').textContent = 'Foto belum berhasil dimuat. (' + (error?.name || 'Error') + ': ' + (error?.message || '') + ')';
     $('#retryPhoto').hidden = false;
   } finally {
     preparingPhoto = false;
