@@ -165,7 +165,9 @@ async function handler(req, res) {
       response = await storage.run(write, apply, hosted ? blobAuth(req) : undefined);
     } catch (error) {
       if (!hosted) throw error;
-      console.error('Blob storage failed:', error.message);
+      console.error('Blob storage failed:', req.method, url.pathname, error.message);
+      // Admins see the real reason and never stale data; guests still get the bundled invitation.
+      if (url.pathname.startsWith('/api/admin')) return json(res, 503, { error: 'Penyimpanan gagal: ' + error.message });
       if (write) return json(res, 503, { error: 'Penyimpanan sedang tidak tersedia. Coba kirim kembali nanti.' });
       response = await bundled.run(false, apply);
     }
