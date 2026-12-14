@@ -110,7 +110,7 @@ function startAlbum() {
   const chapters = [
     ['top','Sampul & surat undangan'],
     ['jalinan','ZIP / Jalan bertemu'], ['details','Detail acara'],
-    ['rsvp','Kehadiran & doa'], ['collection','Koleksi stempel']
+    ['rsvp','Kehadiran & doa'], ['hadiah','Tanda kasih'], ['collection','Koleksi stempel']
   ];
   let previousIndex = null;
   let transition;
@@ -181,6 +181,23 @@ function startAlbum() {
   window.addEventListener('album-enter',route);
   route();
 }
+
+// Copy an account number; the button confirms for a moment.
+document.querySelectorAll('[data-copy-number]').forEach(button => {
+  const label = button.querySelector('span');
+  button.onclick = async () => {
+    const number = button.dataset.copyNumber;
+    try { await navigator.clipboard.writeText(number); }
+    catch {
+      const field = Object.assign(document.createElement('textarea'), {value:number});
+      document.body.append(field); field.select(); document.execCommand('copy'); field.remove();
+    }
+    button.classList.add('copied');
+    label.textContent = 'Nomor tersalin ✓';
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { button.classList.remove('copied'); label.textContent = 'Salin nomor rekening'; }, 2200);
+  };
+});
 
 $('#openStory').onclick = () => {
   $('#openStory').focus({preventScroll:true});

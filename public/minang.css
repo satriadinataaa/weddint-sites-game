@@ -838,3 +838,78 @@
 .stamps button:not(.earned) b { color:#e7c78866; }
 .stamps button.earned b svg { filter:drop-shadow(0 1px 0 #3f0b1f); }
 .stamps button.earned[class] b { color:#ffe6b3; }
+
+/* ---------- Tanda kasih: wedding gift cards ---------- */
+.gift-intro { color:#f6dcc0; font:italic 16px/1.6 var(--serif); }
+.gift-cards { display:grid; gap:18px; margin:20px 0 14px; }
+.gift-card { display:grid; gap:10px; }
+.gift-face {
+  position:relative; overflow:hidden; isolation:isolate; aspect-ratio:1.586; padding:22px 24px;
+  display:flex; flex-direction:column; justify-content:flex-end; gap:2px;
+  border-radius:18px; color:#fff; border:1px solid #ffffff2e;
+  box-shadow:0 16px 34px #1d040d88,inset 0 1px 0 #ffffff33;
+}
+.gift-face::before,.gift-face::after { content:''; position:absolute; z-index:-1; border-radius:50%; pointer-events:none; }
+.gift-bri .gift-face { background:linear-gradient(135deg,#0a3f78,#0b5aa5 55%,#0f73bd); }
+.gift-bri .gift-face::before { width:120%; aspect-ratio:1; right:-78%; top:-10%; border:42px solid #ffffff1f; }
+.gift-bri .gift-face::after { width:90%; aspect-ratio:1; right:-40%; top:-48%; border:1px solid #ffffff2a; }
+.gift-raya .gift-face { background:linear-gradient(135deg,#0b2a6b,#12307a 60%,#1b3c8f); }
+.gift-raya .gift-face::before { width:78%; aspect-ratio:1; right:-36%; top:18%; border:46px solid #f47a20; }
+.gift-raya .gift-face::after { width:90%; aspect-ratio:1; right:-40%; top:-48%; border:1px solid #ffffff2a; }
+.gift-top { position:absolute; inset:20px 22px auto; display:flex; justify-content:space-between; align-items:flex-start; }
+.gift-logo { display:grid; line-height:1; }
+.gift-logo.bri b { font:800 34px/1 system-ui,sans-serif; letter-spacing:-.04em; }
+.gift-logo.bri small { margin-top:5px; font-size:10px; font-weight:600; letter-spacing:.01em; opacity:.9; }
+.gift-logo.raya small { justify-self:end; font-size:13px; font-weight:600; margin-bottom:-4px; }
+.gift-logo.raya b { font:800 36px/1 system-ui,sans-serif; letter-spacing:-.03em; color:#fff; }
+.gift-logo.raya b::first-letter { color:#f47a20; }
+.gift-tag {
+  padding:5px 11px; border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  background:#ffffff1f; border:1px solid #ffffff44; backdrop-filter:blur(4px);
+}
+.gift-chip {
+  position:absolute; left:24px; top:42%; width:40px; height:30px; border-radius:6px;
+  background:linear-gradient(135deg,#f6e3ae,#d9b46a 55%,#f1d996);
+  box-shadow:inset 0 0 0 1px #a88440aa;
+}
+.gift-chip::before { content:''; position:absolute; inset:8px 0; border-block:1px solid #a8844099; }
+.gift-face small { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; opacity:.75; margin-top:8px; }
+.gift-number { font:600 clamp(19px,5.4vw,25px)/1.2 ui-monospace,'Cascadia Mono',Consolas,monospace; letter-spacing:.06em; text-shadow:0 1px 2px #0003; }
+.gift-name { font-size:16px; font-weight:700; }
+.paper .gift-copy {
+  display:flex; align-items:center; justify-content:center; gap:10px; padding:13px; border-radius:14px; cursor:pointer;
+  border:1px solid #e7c78877; background:#fff6e8e6; color:#4f1829; font-size:14px; font-weight:600;
+  transition:background .25s, transform .15s;
+}
+.paper .gift-copy:hover { background:#fff; }
+.paper .gift-copy:active { transform:scale(.98); }
+.paper .gift-copy.copied { background:linear-gradient(115deg,#f7dfb6,#e6bd83); }
+.gift-copy svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+.gift-thanks { text-align:center; color:#f1cf9f; font:italic 15px var(--serif); margin-top:6px !important; max-width:none !important; }
+@media (max-width:700px) {
+  .gift-face { padding:18px 18px; border-radius:16px; }
+  .gift-top { inset:16px 16px auto; }
+  .gift-chip { left:18px; width:34px; height:26px; }
+  .gift-logo.bri b { font-size:28px; }
+  .gift-logo.raya b { font-size:30px; }
+}
+/* Chip sits in the flow above the details, so it never overlaps the labels. */
+.gift-chip { position:relative; left:auto; top:auto; flex:none; margin-bottom:auto; margin-top:auto; }
+.gift-face { padding-top:74px; }
+.gift-face .gift-logo small { text-transform:none; letter-spacing:.01em; opacity:.92; margin-top:0; }
+.gift-logo.bri small { margin-top:5px; }
+.gift-number { letter-spacing:.08em; font-size:clamp(18px,5.2vw,24px); }
+.gift-cards { max-width:440px; margin-inline:auto; }
+@media (max-width:700px) { .gift-face { padding-top:64px; } }
+@media (max-width:700px) {
+  .gift-face { aspect-ratio:auto; min-height:200px; padding-top:76px; }
+  .gift-chip { margin:0 0 6px; }
+}
+/* Official bank logos, recoloured white for the dark cards. */
+.gift-logo-img { display:block; height:auto; filter:drop-shadow(0 1px 2px #0003); }
+.gift-logo-img.bri { width:150px; margin-top:4px; }
+.gift-logo-img.raya { width:104px; margin-top:-6px; }
+@media (max-width:700px) {
+  .gift-logo-img.bri { width:128px; }
+  .gift-logo-img.raya { width:90px; }
+}
