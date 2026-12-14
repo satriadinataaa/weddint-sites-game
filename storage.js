@@ -60,14 +60,37 @@ function privateStorage(blob, initial) {
     return state;
   }
 
+  // The version comes from head(), the same API that checks ifMatch on put, so the two
+  // always agree. The content is trusted only when get() returns that same version;
+  // otherwise the read was stale (or raced a write) and the caller tries again.
+  const bareEtag = value => String(value || '').replace(/^W\//, '').replace(/"/g, '');
+  async function readIndex(options) {
+    let meta;
+    try {
+      meta = await blob.head(INDEX, options);
+    } catch (error) {
+      if (error instanceof blob.BlobNotFoundError) return { index: null, etag: null };
+      throw error;
+    }
+    const current = await blob.get(INDEX, { ...options, useCache: false });
+    if (!current) return { stale: 'index exists but read returned nothing' };
+    if (bareEtag(current.blob.etag) !== bareEtag(meta.etag)) {
+      return { stale: 'read version ' + current.blob.etag + ' differs from ' + meta.etag };
+    }
+    return { index: await new Response(current.stream).json(), etag: meta.etag };
+  }
+
   return {
     // auth carries this request's Vercel OIDC token and store id, when the platform sends them.
     async run(write, apply, auth = {}) {
       const options = { ...baseOptions, ...auth };
       const jsonOptions = { ...baseJsonOptions, ...auth };
+      let reason = '';
       for (let attempt = 0; attempt < 8; attempt++) {
-        const current = await blob.get(INDEX, { ...options, useCache: false });
-        const index = current ? await new Response(current.stream).json() : initial();
+        if (attempt) await delay(attempt * (40 + Math.random() * 60));
+        const current = await readIndex(options);
+        if (current.stale) { reason = current.stale; continue; }
+        const index = current.index || initial();
         const state = await readState(index, options);
         const result = apply(state);
         if (!write || result.status >= 300) return result;
@@ -90,19 +113,20 @@ function privateStorage(blob, initial) {
         }
         try {
           await blob.put(INDEX, JSON.stringify(state), {
-            ...jsonOptions, allowOverwrite: Boolean(current),
-            ...(current && { ifMatch: current.blob.etag })
+            ...jsonOptions, allowOverwrite: Boolean(current.etag),
+            ...(current.etag && { ifMatch: current.etag })
           });
           return result;
         } catch (error) {
           // A first writer can also lose a create-only race before an ETag exists.
           const conflict = error instanceof blob.BlobPreconditionFailedError ||
-            (!current && /already exists/i.test(error.message));
+            (!current.etag && /already exists/i.test(error.message));
           if (!conflict) throw error;
+          reason = 'conflict: ' + error.message;
           if (file) await blob.del(file, options);
-          await delay((attempt + 1) * (15 + Math.random() * 35));
         }
       }
+      console.error('Blob index still busy after retries:', reason);
       throw new Error('Penyimpanan sedang sibuk. Coba kembali.');
     }
   };
