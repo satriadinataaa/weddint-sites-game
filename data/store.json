@@ -111,8 +111,8 @@
       "guestName": "Sahabat Perjalanan",
       "status": "attending",
       "pax": 1,
-      "note": "",
-      "updatedAt": "2026-12-14T04:59:58.432Z"
+      "note": "a",
+      "updatedAt": "2026-12-14T14:11:01.383Z"
     }
   ],
   "guestbook": [
@@ -123,6 +123,14 @@
       "message": "asik",
       "status": "pending",
       "createdAt": "2026-12-14T05:10:30.267Z"
+    },
+    {
+      "id": "wish-4d49a36a12",
+      "guestId": "guest-001",
+      "name": "Sahabat Perjalanan",
+      "message": "aaaa",
+      "status": "pending",
+      "createdAt": "2026-12-14T14:11:01.383Z"
     }
   ],
   "audit": [

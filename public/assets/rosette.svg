@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#e7c788" stroke-width="1.2">
+  <!-- A songket-style eight-point rosette, drawn as a faint watermark. -->
+  <circle cx="100" cy="100" r="96"/>
+  <circle cx="100" cy="100" r="88" stroke-dasharray="2 5"/>
+  <g id="petal">
+    <path d="M100 14 C112 40 112 60 100 78 C88 60 88 40 100 14Z"/>
+    <path d="M100 26 C106 44 106 58 100 70 C94 58 94 44 100 26Z"/>
+  </g>
+  <use href="#petal" transform="rotate(45 100 100)"/>
+  <use href="#petal" transform="rotate(90 100 100)"/>
+  <use href="#petal" transform="rotate(135 100 100)"/>
+  <use href="#petal" transform="rotate(180 100 100)"/>
+  <use href="#petal" transform="rotate(225 100 100)"/>
+  <use href="#petal" transform="rotate(270 100 100)"/>
+  <use href="#petal" transform="rotate(315 100 100)"/>
+  <rect x="72" y="72" width="56" height="56" transform="rotate(45 100 100)"/>
+  <rect x="72" y="72" width="56" height="56"/>
+  <circle cx="100" cy="100" r="16"/>
+  <circle cx="100" cy="100" r="5" fill="#e7c788"/>
+</svg>

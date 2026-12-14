@@ -41,7 +41,7 @@
 .intro-couple { width:min(57vw,99dvh); left:4%; bottom:0; }
 .intro-copy { position:relative; width:48%; padding:64px 4vw; text-align:center; text-shadow:0 2px 10px #360d20; }
 .intro-copy p { margin:0; }
-.intro-copy p:first-child { text-transform:uppercase; font-size:11px; letter-spacing:.28em; color:#f4d59f; }
+.intro-copy .intro-kicker { text-transform:uppercase; font-size:11px; letter-spacing:.28em; color:#f4d59f; }
 .intro-copy h1 { font:italic normal clamp(36px,6vw,90px)/1.06 var(--serif); margin:.26em 0; text-wrap:balance; overflow-wrap:anywhere; }
 #introDate { color:#efcd9f; font:normal clamp(14px,1.6vw,21px) var(--serif); }
 @media (max-aspect-ratio:1/1) {
@@ -327,3 +327,508 @@
   .butterfly { width:9%; }
   .paper::before { height:5px; }
 }
+
+/* QS. Ar-Rum 21: a gilded verse panel on the opening page. */
+.ayat {
+  position:relative; margin:26px 0 22px; padding:22px clamp(16px,3vw,28px) 18px;
+  border:1px solid #e3b16f88; border-radius:14px; text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,#f1cf9f1f,transparent 70%),#3d0b1e66;
+}
+.ayat::before {
+  content:'۞'; position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+  padding:0 10px; background:#5a1429; color:#e3b16f; font-size:22px; line-height:30px;
+}
+.ayat-arabic {
+  max-width:none !important; margin:0 0 14px; color:#fff3df;
+  font:400 clamp(21px,2.3vw,28px)/2 'Amiri','Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;
+}
+.ayat blockquote {
+  margin:0 auto; max-width:48ch; color:#f6dcc0;
+  font:italic 15px/1.65 var(--serif);
+}
+.ayat figcaption {
+  margin-top:12px; color:#e3b16f; font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+}
+@media (max-width:700px) {
+  .ayat { margin:20px 0 18px; padding:20px 14px 14px; }
+  .ayat blockquote { font-size:14px; }
+}
+
+/* Mobile: headings focused by navigation need no ring; keep content above the fold. */
+.leaf :is(h1,h2)[tabindex="-1"]:focus { outline:none; }
+@media (max-width:700px) {
+  .mast { width:94%; height:52px; }
+  .brand { font-size:16px; }
+  .brand img { width:28px; }
+  .mast nav a { padding:4px 11px; font-size:11px; }
+  #book { width:94%; margin:10px auto 12px; }
+
+  /* The illustrated plate is the hero on the cover only; inner pages give its space to content. */
+  .plate { min-height:240px; }
+  /* Inner pages keep a compact banner of the same plate so the top never feels bare. */
+  body:not([data-page="top"]) .plate { min-height:150px; }
+  body:not([data-page="top"]) .plate-caption { display:none; }
+  body:not([data-page="top"]) .plate-frame .sun { left:31%; top:50%; transform:translate(-50%,-50%); width:52cqw; }
+  body:not([data-page="top"]) .plate-frame .palace { left:74%; width:50%; max-height:none; bottom:10%; }
+  body:not([data-page="top"]) .plate-frame .couple { left:75%; width:46%; height:72%; bottom:4%; }
+  body:not([data-page="top"]) .garden::before { width:20%; }
+  body:not([data-page="top"]) .garden::after { width:15%; }
+  body:not([data-page="top"]) .garden .butterfly { display:none; }
+
+  .paper { padding:14px 16px 0; }
+  .page-meta { padding-bottom:10px; letter-spacing:.1em; }
+  .leaf { padding:18px 0 16px; }
+  .leaf h1,.leaf h2 { font-size:34px; margin-bottom:12px; }
+  .leaf p { margin:0 0 12px; }
+  .leaf .dedication { font-size:16px; }
+  .cover h1 { font-size:clamp(34px,10vw,44px); margin-bottom:6px; }
+  .cover #coverDate { font-size:12px; margin-bottom:4px; }
+
+  .ayat { margin:22px 0 16px; padding:18px 12px 12px; border-radius:12px; }
+  .ayat::before { font-size:18px; line-height:26px; top:-13px; }
+  .ayat-arabic { font-size:20px; line-height:1.85; margin-bottom:10px; }
+  .ayat blockquote { font-size:13px; line-height:1.55; }
+  .ayat figcaption { margin-top:8px; font-size:10px; }
+
+  .recipient { margin:14px 0 16px; padding:10px 14px; }
+  .recipient strong { font-size:19px; }
+  #openInvitation { width:100%; }
+
+  .path-board { width:100%; max-width:340px; margin:0 auto; }
+  .path-actions { justify-content:center; margin-top:4px; }
+  #pathStatus { text-align:center; margin:10px 0; }
+
+  form { gap:10px; }
+  input,textarea,select { padding:9px 10px; font-size:16px; } /* 16px stops iOS zoom on focus */
+  textarea { min-height:68px; }
+  #rsvpForm .primary { width:100%; justify-self:stretch; }
+
+  /* Keep page turning within thumb reach. */
+  .turn {
+    position:sticky; bottom:0; z-index:5; margin:0 -16px; padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(#4d0f24f0,#450e24); border-top:1px solid #b7896780;
+    border-radius:0 0 11px 11px;
+  }
+  .turn .primary { padding:10px 18px; }
+  .colophon { width:94%; padding-bottom:16px; }
+}
+
+/* ---------- Album ambience: petals, bokeh and blooms behind the book ---------- */
+.mast,#book,.colophon { position:relative; z-index:1; }
+.ambience { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.ambience::before,.ambience::after {
+  content:''; position:absolute; width:clamp(150px,26vw,380px); aspect-ratio:800 / 732; opacity:.55;
+  background:url('/assets/dahlia-songket.png') left bottom / contain no-repeat;
+  filter:drop-shadow(0 6px 18px #24060f88);
+}
+.ambience::before { left:-2%; bottom:-2%; }
+.ambience::after { right:-2%; top:56px; transform:rotate(180deg); opacity:.4; }
+.ambience { background:
+  radial-gradient(ellipse 60% 40% at 50% -5%,#f3c98a2e,transparent 70%),
+  radial-gradient(ellipse 50% 35% at 50% 105%,#e6a26a22,transparent 70%),
+  radial-gradient(circle at 50% 50%,transparent 55%,#1d040d66 100%); }
+.bokeh {
+  position:absolute; width:var(--d); aspect-ratio:1; border-radius:50%; translate:-50% -50%;
+  background:radial-gradient(circle,#ffd99a3d,#ffd99a10 45%,transparent 70%);
+  animation:bokeh-breathe 12s ease-in-out infinite alternate;
+}
+.petal {
+  position:absolute; top:-6vh; left:var(--x); width:var(--size); aspect-ratio:1 / 1.35;
+  border-radius:80% 0 80% 0; opacity:.75;
+  background:linear-gradient(135deg,#f6b7c0,#c9566e 70%,#8e2343);
+  box-shadow:inset -1px -2px 3px #6d142f66;
+  animation:petal-fall 20s linear infinite;
+}
+.petal.gold { background:linear-gradient(135deg,#fff1c9,#e2b468 60%,#a8752f); opacity:.65; border-radius:50% 0 50% 0; }
+@keyframes petal-fall {
+  0%   { transform:translate(0,0) rotate(0); opacity:0; }
+  8%   { opacity:.8; }
+  50%  { transform:translate(var(--sway),55vh) rotate(calc(var(--spin) / 2)); }
+  92%  { opacity:.7; }
+  100% { transform:translate(calc(var(--sway) * -1),112vh) rotate(var(--spin)); opacity:0; }
+}
+@keyframes bokeh-breathe { from { opacity:.35; scale:.85; } to { opacity:1; scale:1.15; } }
+.ambience.still .petal { display:none; }
+.ambience.still .bokeh { animation:none; }
+
+/* Gold light that sweeps across the paper on each page turn. */
+.page-shine { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit; z-index:3; }
+.page-shine i {
+  position:absolute; top:-10%; bottom:-10%; left:0; width:45%; opacity:0;
+  background:linear-gradient(90deg,transparent,#ffe2a62e 40%,#fff3d454 50%,#ffe2a62e 60%,transparent);
+}
+
+/* ---------- Music player ---------- */
+.music-toggle {
+  position:fixed; z-index:20; right:24px; bottom:24px; width:56px; height:56px; padding:0;
+  border-radius:50%; border:1px solid #e7c788; cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#7a2340,#3f0b1f); box-shadow:0 6px 20px #1d040d88,0 0 0 4px #e7c78822;
+  display:grid; place-items:center;
+}
+.music-toggle .disc {
+  width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  background:repeating-radial-gradient(circle,#2a0714 0 2px,#3b0d1e 2px 4px);
+  box-shadow:inset 0 0 0 1px #e7c78855;
+  animation:disc-spin 4s linear infinite paused;
+}
+.music-toggle .disc span {
+  width:15px; height:15px; border-radius:50%;
+  background:radial-gradient(circle,#2a0714 0 2px,#f1cf8f 2.5px,#c89650);
+}
+.music-toggle .eq { position:absolute; right:-4px; top:-4px; display:flex; gap:2px; align-items:flex-end;
+  height:16px; padding:3px 4px; border-radius:8px; background:#f1cf8f; opacity:0; transition:opacity .3s; }
+.music-toggle .eq i { width:2px; height:4px; background:#4f1829; border-radius:1px; }
+.music-toggle::after {
+  content:'♪'; position:absolute; left:-4px; bottom:-4px; width:20px; height:20px; border-radius:50%;
+  display:grid; place-items:center; font-size:12px; color:#4f1829; background:#f1cf8f;
+}
+.music-toggle.playing .disc { animation-play-state:running; }
+.music-toggle.playing .eq { opacity:1; }
+.music-toggle.playing .eq i { animation:eq-bounce .9s ease-in-out infinite alternate; }
+.music-toggle.playing .eq i:nth-child(2) { animation-delay:-.3s; }
+.music-toggle.playing .eq i:nth-child(3) { animation-delay:-.6s; }
+.music-toggle.playing { box-shadow:0 6px 20px #1d040d88,0 0 0 4px #e7c78833,0 0 24px #f1cf8f44; }
+.music-toggle:focus-visible { outline:2px solid #f1cf8f; outline-offset:3px; }
+@keyframes disc-spin { to { transform:rotate(360deg); } }
+@keyframes eq-bounce { from { height:3px; } to { height:10px; } }
+@media (max-width:700px) {
+  /* On phones the player sits in the header corner, clear of the page-turn bar. */
+  .music-toggle { right:10px; top:calc(7px + env(safe-area-inset-top)); bottom:auto; width:38px; height:38px; box-shadow:0 3px 12px #1d040d88; }
+  .music-toggle .disc { width:28px; height:28px; }
+  .music-toggle .disc span { width:11px; height:11px; }
+  .music-toggle::after { width:15px; height:15px; font-size:9px; left:-3px; bottom:-3px; }
+  .music-toggle .eq { right:-3px; top:-3px; height:13px; padding:2px 3px; }
+  .mast nav { margin-right:44px; }
+  #welcome:not([hidden]) ~ .music-toggle { top:auto; bottom:calc(16px + env(safe-area-inset-bottom)); right:14px; width:44px; height:44px; }
+  .ambience::after { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .music-toggle .disc,.music-toggle.playing .eq i { animation:none; }
+}
+
+/* ---------- Opening page ornaments ---------- */
+.intro-copy { z-index:3; }
+.intro-sky { position:absolute; z-index:2; background:none; }
+.intro-sky::before { display:none; }
+.intro-sky::after {
+  display:block; right:-3%; top:-4%; left:auto; bottom:auto; width:clamp(120px,22vw,320px);
+  opacity:.9; transform:rotate(180deg);
+}
+.spark {
+  position:absolute; width:var(--s); aspect-ratio:1; translate:-50% -50%;
+  background:radial-gradient(circle,#fff8df 0 12%,transparent 13%),
+    conic-gradient(from 45deg,transparent 0 22%,#ffe3a6 24% 26%,transparent 28% 47%,#ffe3a6 49% 51%,transparent 53% 72%,#ffe3a6 74% 76%,transparent 78% 97%,#ffe3a6 99%);
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+  background:#fff1c8; filter:drop-shadow(0 0 6px #ffd98acc);
+  animation:twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle { 0%,100% { opacity:0; scale:.3; rotate:0deg; } 50% { opacity:1; scale:1; rotate:45deg; } }
+.ambience.still .spark { animation:none; opacity:.7; }
+
+.intro-bismillah {
+  font:400 clamp(22px,2.4vw,34px)/1.6 'Amiri','Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;
+  color:#ffe6b3; margin-bottom:12px !important; text-shadow:0 0 18px #f3c27a66,0 2px 8px #360d20;
+}
+#introNames {
+  background:linear-gradient(100deg,#fff4dc 20%,#f1c983 40%,#fff8e6 50%,#e8b56b 60%,#fff4dc 80%) 0 0 / 250% 100%;
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:none; filter:drop-shadow(0 2px 6px #2a0612cc);
+  animation:gilt 6s ease-in-out infinite;
+}
+@keyframes gilt { 0%,100% { background-position:100% 0; } 50% { background-position:0 0; } }
+.intro-divider { display:flex; align-items:center; justify-content:center; gap:12px; margin:2px auto 10px; color:#e7c788; }
+.intro-divider::before,.intro-divider::after {
+  content:''; height:1px; width:clamp(50px,9vw,110px);
+  background:linear-gradient(90deg,transparent,#e7c788);
+}
+.intro-divider::after { transform:scaleX(-1); }
+.intro-divider span { font-size:18px; text-shadow:0 0 10px #f3c27a; }
+.intro-guest {
+  display:inline-block; margin-top:clamp(14px,2.6svh,26px) !important; padding:10px 26px;
+  border-block:1px solid #e7c78866; font-size:12px; color:#f4d59f;
+  background:linear-gradient(90deg,transparent,#2c08167a,transparent);
+}
+.intro-guest strong { display:block; margin-top:3px; font:500 clamp(18px,1.9vw,24px) var(--serif); color:#fff3df; }
+#enterAlbum { display:flex; margin:clamp(14px,2.6svh,26px) auto 0; overflow:hidden; }
+#enterAlbum::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,#ffe9bf55 50%,transparent 65%);
+  transform:translateX(-120%); animation:button-glint 3.6s 1.5s ease-in-out infinite;
+}
+@keyframes button-glint { 45%,100% { transform:translateX(120%); } }
+#welcome::after { border-color:#e2b977aa; box-shadow:inset 0 0 0 5px #00000000,inset 0 0 0 6px #e2b97744; }
+@media (max-aspect-ratio:1/1) {
+  .intro-palace { bottom:max(50%,370px); width:min(104vw,80dvh); }
+  .intro-couple { bottom:max(39%,300px); width:min(80vw,56dvh); }
+  .intro-arch { background-position:center 0; background-size:auto 70%; background-repeat:no-repeat; background-color:#4a1029; }
+  .intro-arch::after { background:linear-gradient(180deg,transparent 46%,#491127c0 60%,#491127f2 70%,#370a21 100%); }
+  .intro-copy { padding-top:0; }
+  .intro-bismillah { font-size:22px; margin-bottom:6px !important; }
+  .intro-copy h1 { font-size:clamp(34px,9.5vw,58px); margin:.15em 0; }
+  .intro-divider { margin:0 auto 6px; }
+  .intro-guest { margin-top:12px !important; padding:7px 20px; }
+  .intro-guest strong { font-size:18px; }
+  #enterAlbum { margin-top:14px; padding:11px 26px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #introNames,#enterAlbum::after { animation:none; }
+}
+/* Song title chip that greets the music. */
+.now-playing {
+  position:absolute; right:calc(100% + 10px); top:50%; translate:8px -50%;
+  white-space:nowrap; padding:6px 12px; border-radius:999px; font-size:12px;
+  background:#2c0816e6; color:#ffe6b3; border:1px solid #e7c78877; box-shadow:0 4px 14px #1d040d66;
+  opacity:0; pointer-events:none; transition:opacity .4s, translate .4s;
+}
+.now-playing.show { opacity:1; translate:0 -50%; }
+@media (max-aspect-ratio:1/1) and (max-height:720px) {
+  .intro-bismillah { font-size:19px; margin-bottom:2px !important; }
+  .intro-copy h1 { font-size:clamp(30px,9vw,44px); }
+  .intro-guest { margin-top:8px !important; padding:5px 18px; }
+  .intro-guest strong { font-size:16px; }
+  #enterAlbum { margin-top:10px; padding:10px 24px; }
+}
+
+/* ---------- Hari bahagia: medallion date, countdown tiles, event cards ---------- */
+.visually-hidden { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#details h2 { margin-bottom:22px; }
+.date-medallion {
+  position:relative; width:min(230px,70%); margin:0 auto 22px; padding:30px 18px 22px; text-align:center;
+  border-radius:999px 999px 18px 18px; border:1px solid #e7c788;
+  background:radial-gradient(ellipse at 50% 20%,#f3d39a33,transparent 65%),linear-gradient(#5e1630,#3f0b1f);
+  box-shadow:0 0 0 5px #3f0b1f,0 0 0 6px #e7c78866,0 14px 30px #1d040d66,inset 0 0 30px #f1cf8f1a;
+}
+.date-medallion::before,.date-medallion::after {
+  content:''; position:absolute; bottom:-14px; width:62px; aspect-ratio:800 / 732;
+  background:url('/assets/dahlia-songket.png') left bottom / contain no-repeat;
+}
+.date-medallion::before { left:-30px; }
+.date-medallion::after { right:-30px; transform:scaleX(-1); }
+.dm-ornament { display:block; color:#e7c788; font-size:18px; margin-bottom:4px; text-shadow:0 0 10px #f3c27a; }
+#dmWeekday,#dmMonth { display:block; color:#f1cf9f; font:italic 17px var(--serif); }
+#dmDay {
+  display:block; margin:2px 0; font:400 76px/1 var(--serif); letter-spacing:-.04em;
+  background:linear-gradient(180deg,#fff6df,#e8b56b); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+#dmMonth { font-style:normal; font-size:14px; letter-spacing:.18em; text-transform:uppercase; }
+
+.countdown-tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:380px; margin:0 auto; }
+.countdown-tiles > div {
+  position:relative; padding:12px 4px 9px; text-align:center; border-radius:12px;
+  background:linear-gradient(#f7e3bd,#e3b878); color:#4f1829;
+  box-shadow:0 6px 14px #1d040d55,inset 0 1px 0 #fff6df;
+}
+.countdown-tiles > div::before { content:''; position:absolute; inset:3px; border:1px solid #9a6a3166; border-radius:9px; }
+.countdown-tiles b { display:block; font:400 30px/1 var(--serif); font-variant-numeric:tabular-nums; }
+.countdown-tiles small { display:block; margin-top:4px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; }
+.countdown-tiles::after {
+  content:'menuju akad nikah'; grid-column:1 / -1; text-align:center; color:#f1cf9f;
+  font:italic 14px var(--serif); margin-top:2px;
+}
+.countdown-tiles:not([hidden]) + .countdown-note { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.countdown-note { text-align:center; font:italic 17px var(--serif); }
+
+.event-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:26px 0 12px; }
+.event-card,.venue-card {
+  position:relative; border:1px solid #e7c78866; border-radius:16px; text-align:center;
+  background:linear-gradient(160deg,#5a142cf0,#420c20f2),url('/assets/songket-weave.svg') center / 60px; box-shadow:inset 0 0 0 4px #3f0b1f55;
+}
+.event-card { padding:18px 12px 16px; }
+.event-card::after,.venue-card::after {
+  content:''; position:absolute; inset:5px; border:1px dashed #e7c78833; border-radius:12px; pointer-events:none;
+}
+.event-icon { width:40px; height:40px; fill:none; stroke:#e7c788; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px #f3c27a55); }
+.event-card h3,.venue-card h3 { margin:8px 0 4px; font:400 21px/1.2 var(--serif); color:#fff3df; }
+.event-card p { margin:0 auto; color:#f1cf9f; font-size:14px; font-weight:600; letter-spacing:.02em; }
+.venue-card { display:flex; gap:14px; align-items:flex-start; padding:18px; text-align:left; }
+.venue-card .event-icon { flex:none; margin-top:4px; }
+.venue-card p { margin:0 0 14px; color:#f6dcc0; font-size:14px; }
+.venue-card .action { position:relative; z-index:1; border-radius:999px; padding:10px 18px; }
+.countdown-tiles { margin-top:30px; }
+@media (prefers-reduced-motion:no-preference) {
+  .countdown-tiles [data-unit="seconds"] { animation:tick-pulse 1s ease-in-out infinite; }
+  @keyframes tick-pulse { 0%,100% { opacity:1; } 50% { opacity:.72; } }
+}
+@media (max-width:700px) {
+  #details h2 { margin-bottom:16px; }
+  .date-medallion { width:190px; padding:24px 14px 16px; margin-bottom:22px; }
+  #dmDay { font-size:62px; }
+  .date-medallion::before,.date-medallion::after { width:52px; }
+  .countdown-tiles { gap:6px; }
+  .countdown-tiles b { font-size:26px; }
+  .event-cards { gap:10px; margin-top:20px; }
+  .event-card { padding:14px 8px 12px; }
+  .event-card h3,.venue-card h3 { font-size:19px; }
+  .event-card p { font-size:13px; }
+  .venue-card { padding:16px 14px; gap:10px; }
+}
+
+/* Song credits in the player chip. */
+.now-playing { display:grid; gap:1px; text-align:left; padding:7px 14px; border-radius:14px; }
+.now-playing strong { font:600 12px/1.3 system-ui,sans-serif; color:#ffe6b3; }
+.now-playing small { font:italic 11px/1.3 var(--serif); color:#e9c99a; }
+.music-toggle:is(:hover,:focus-visible) .now-playing { opacity:1; translate:0 -50%; }
+@media (max-width:700px) {
+  /* Under the header corner on phones, so the credits never run off-screen. */
+  .now-playing { right:0; top:calc(100% + 8px); translate:0 -6px; }
+  .now-playing.show,.music-toggle:is(:hover,:focus-visible) .now-playing { translate:0 0; }
+  #welcome:not([hidden]) ~ .music-toggle .now-playing { top:auto; bottom:calc(100% + 8px); }
+}
+
+/* =====================================================================
+   Final polish: ornaments shared by every page
+   ===================================================================== */
+
+/* Faint songket rosette watermark on the paper. */
+.paper {
+  background:
+    url('/assets/rosette.svg') right -110px bottom -110px / 340px no-repeat,
+    radial-gradient(ellipse at 90% 4%,#77263e80,transparent 60%),
+    linear-gradient(100deg,#490e22,#64192f 8%,#581328 70%,#450e24);
+  background-blend-mode:soft-light,normal,normal;
+}
+
+/* A gilded flourish under every page title. */
+.leaf > h2::after {
+  content:'✥' / ''; display:block; width:140px; margin-top:12px;
+  font:15px/16px var(--serif); letter-spacing:0; text-align:center; color:#e7c788;
+  text-shadow:0 0 8px #f3c27a88;
+  background:
+    linear-gradient(90deg,transparent,#e7c788) left center / 44% 1px no-repeat,
+    linear-gradient(90deg,#e7c788,transparent) right center / 44% 1px no-repeat;
+}
+#details > h2::after { margin-inline:auto; }
+#details > h2 { text-align:center; }
+
+/* Cover: recipient as an engraved name card. */
+.paper .recipient {
+  position:relative; border:1px solid #e7c78866; border-left:3px solid #e7c788; border-radius:4px 14px 14px 4px;
+  background:linear-gradient(90deg,#f1cf9f1c,#f1cf9f08 70%,transparent);
+}
+.paper .recipient::after {
+  content:'❦'; position:absolute; right:14px; top:50%; translate:0 -50%;
+  color:#e7c78866; font-size:28px;
+}
+
+/* Jalan bertemu: the loom sits in a gilt frame. */
+.path-board {
+  border:2px solid #e7c788; border-radius:14px;
+  box-shadow:0 0 0 5px #3f0b1f,0 0 0 6px #e7c78866,0 14px 30px #1d040d77;
+}
+#pathCells b { background:radial-gradient(circle at 35% 30%,#8a2c4a,#4f1829); box-shadow:0 0 0 1.5px #e7c788; }
+#pathCells button.used { background:linear-gradient(135deg,#f3d9a4,#e2bb7a); }
+#thread i { background:linear-gradient(90deg,#b03a5b,#7d1e3d); box-shadow:0 0 6px #ffd9a0aa; }
+
+/* RSVP: an invitation card with gilt fields. */
+.rsvp-intro { color:#f6dcc0; font:italic 16px/1.6 var(--serif); margin-bottom:18px !important; }
+.rsvp-card {
+  position:relative; padding:22px 20px 20px; border:1px solid #e7c78877; border-radius:18px;
+  background:linear-gradient(160deg,#5a142cf0,#3f0b1ff2),url('/assets/songket-weave.svg') center / 60px;
+  box-shadow:inset 0 0 0 4px #3f0b1f66,0 14px 30px #1d040d55;
+}
+.rsvp-card::before {
+  content:''; position:absolute; inset:6px; border:1px dashed #e7c78833; border-radius:13px; pointer-events:none;
+}
+.rsvp-card label { position:relative; font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:#f1cf9f; }
+.paper .rsvp-card :is(input,textarea,select) {
+  border:1px solid #e7c78899; border-radius:10px; background-color:#fff8ec; color:#4f1829;
+  font:15px system-ui,sans-serif; letter-spacing:0; text-transform:none;
+  box-shadow:inset 0 2px 4px #4f182914; transition:box-shadow .25s,border-color .25s;
+}
+.paper .rsvp-card :is(input,textarea,select):focus { outline:none; border-color:#e7c788; box-shadow:0 0 0 3px #e7c78866,inset 0 2px 4px #4f182914; }
+.rsvp-card select {
+  appearance:none; -webkit-appearance:none; padding-right:38px;
+  background:#fff8ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a2340' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") right 14px center / 12px no-repeat;
+}
+.rsvp-card select:disabled { opacity:.55; }
+.rsvp-card .primary { position:relative; margin-top:4px; }
+.rsvp-card output { position:relative; text-align:center; font:italic 15px var(--serif); }
+
+/* Guest wishes as small framed notes. */
+#published:not(:empty) { margin-top:26px; display:grid; gap:12px; }
+#published:not(:empty)::before {
+  content:'Untaian doa dari para tamu'; display:block; text-align:center; color:#f1cf9f;
+  font:italic 19px var(--serif); margin-bottom:2px;
+}
+#published blockquote {
+  position:relative; margin:0; padding:16px 18px 14px 46px; border:1px solid #e7c78855; border-left:0;
+  border-radius:14px; background:#ffffff0a; color:#fff0dc; font:italic 15px/1.55 var(--serif);
+}
+#published blockquote::before {
+  content:'“'; position:absolute; left:14px; top:4px; font:56px/1 var(--serif); color:#e7c788;
+}
+#published cite { color:#f1cf9f; font:600 12px system-ui,sans-serif; letter-spacing:.06em; margin-top:8px; }
+
+/* Collection: stamps become wax seals. */
+.stamps { gap:14px; margin:20px 0 6px; }
+.paper .stamps button {
+  display:grid; justify-items:center; gap:8px; min-height:0; padding:6px 2px;
+  border:0; background:none; color:#f6dcc0; font-size:12px; cursor:pointer;
+}
+.stamps b {
+  display:grid; place-items:center; width:64px; aspect-ratio:1; border-radius:50%;
+  font:24px var(--serif); color:#e7c78888; border:1.5px dashed #e7c78877;
+  transition:transform .3s;
+}
+.stamps button.earned { color:#fff3df; }
+.stamps button.earned b {
+  border:0; color:#ffe6b3; rotate:-8deg;
+  background:radial-gradient(circle at 35% 30%,#c0405f,#8a1f3d 55%,#5c0f26);
+  box-shadow:0 0 0 4px #8a1f3d,0 0 0 5px #e7c788aa,0 6px 14px #1d040d88,inset 0 -4px 8px #3f0b1f88,inset 0 3px 6px #ffffff33;
+  text-shadow:0 1px 0 #3f0b1f;
+}
+.stamps button:hover b { transform:scale(1.06); }
+.closing { margin-top:26px; padding-top:18px; text-align:center; border-top:1px solid #e7c78844; }
+.closing .dedication { margin:0 auto 14px !important; }
+.closing-sign { margin:0 auto !important; color:#f6dcc0; font-size:13px; }
+.closing-sign strong {
+  display:block; margin-top:4px; font:italic 30px var(--serif);
+  background:linear-gradient(100deg,#fff4dc,#e8b56b); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* Celebration dialog in the album's maroon and gold. */
+.award-dialog { border:1px solid #e7c788; background:#4a0f24; box-shadow:0 0 0 5px #3f0b1f,0 0 0 6px #e7c78866,0 24px 70px #1d040dcc; }
+.reunion-message { background:linear-gradient(#5a142c,#420c20); color:#f6dcc0; }
+.reunion-message h2 {
+  font:italic 44px var(--serif);
+  background:linear-gradient(100deg,#fff4dc,#e8b56b 60%,#fff4dc); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.reunion-message p strong { color:#ffe6b3; }
+.reunion-message .primary { border:1px solid #efcb90; color:#471426; background:linear-gradient(115deg,#f7dfb6,#e6bd83); }
+.reunion-message .primary:focus-visible { outline:2px solid #fff3df; outline-offset:3px; }
+.reunion-message .primary:focus:not(:focus-visible) { outline:none; }
+.confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:5; }
+.confetti i { position:absolute; width:9px; height:12px; }
+
+/* Story dialog: round close button, no square focus box. */
+#storyDialog .story-close {
+  width:40px; height:40px; padding:0; border-radius:50%; border:1px solid #e7c78877; line-height:1; font-size:22px;
+}
+#storyDialog .story-close:focus:not(:focus-visible) { outline:none; }
+#storyDialog .story-close:focus-visible { outline:2px solid #e7c788; outline-offset:2px; }
+#storyDialog #downloadPhoto { border-radius:999px; background:linear-gradient(115deg,#f7dfb6,#e6bd83); color:#471426; border-color:#efcb90; }
+
+/* Page-turn bar: gold ornament on its top edge. */
+.turn { position:relative; }
+.turn::before {
+  content:'✥'; position:absolute; left:50%; top:0; translate:-50% -55%;
+  padding:0 10px; color:#e7c788; font-size:13px; background:#4f1027; border-radius:50%;
+}
+.colophon { gap:12px; }
+
+@media (max-width:700px) {
+  .leaf > h2::after { width:120px; margin-top:8px; }
+  .rsvp-card { padding:18px 14px 16px; }
+  .rsvp-intro { font-size:15px; }
+  .stamps b { width:56px; }
+  .closing-sign strong { font-size:26px; }
+  .paper .recipient::after { font-size:22px; }
+  .turn::before { background:#4a0f24; }
+}
+.paper .cover h1 {
+  background:linear-gradient(100deg,#fff4dc 20%,#f1c983 45%,#fff8e6 55%,#e8b56b 75%,#fff4dc) 0 0 / 220% 100%;
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 6px #2a0612aa);
+}
+@media (prefers-reduced-motion:no-preference) { .paper .cover h1 { animation:gilt 7s ease-in-out infinite; } }

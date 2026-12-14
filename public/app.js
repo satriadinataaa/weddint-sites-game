@@ -42,26 +42,41 @@ async function init() {
   const dateLabel = new Intl.DateTimeFormat('id-ID', {
     weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Jakarta'
   }).format(date);
-  $('#coupleNames').textContent = $('#signature').textContent = settings.coupleNames;
+  $('#coupleNames').textContent = $('#closingNames').textContent = settings.coupleNames;
   document.title = settings.coupleNames + ' · Album Pernikahan';
   $('#coverDate').textContent = $('#eventDate').textContent = dateLabel;
   $('#portraitNames').textContent = settings.coupleNames;
   $('#portraitDate').textContent = dateLabel;
   $('#introNames').textContent = settings.coupleNames;
   $('#introDate').textContent = dateLabel;
-  $('#guestName').textContent = guest?.displayName || 'Tamu Undangan';
-  for (const [label, value] of [['Akad nikah',settings.ceremonyTime],['Resepsi',settings.receptionTime],['Tempat',settings.venue],['Alamat',settings.address]]) {
-    $('#schedule').append(element('dt',label), element('dd',value));
-  }
+  $('#guestName').textContent = $('#introGuest').textContent = guest?.displayName || 'Tamu Undangan';
+  const part = options => new Intl.DateTimeFormat('id-ID', {...options, timeZone:'Asia/Jakarta'}).format(date);
+  $('#dmWeekday').textContent = part({weekday:'long'});
+  $('#dmDay').textContent = part({day:'numeric'});
+  $('#dmMonth').textContent = part({month:'long', year:'numeric'});
+  $('#akadTime').textContent = settings.ceremonyTime;
+  $('#resepsiTime').textContent = settings.receptionTime;
+  $('#venueName').textContent = settings.venue;
+  $('#venueAddress').textContent = settings.address;
   $('#mapLink').href = settings.mapUrl;
+  const tiles = $('#countdownTiles');
   function tick() {
-    const seconds = Math.floor((date - Date.now()) / 1000);
-    $('#countdown').textContent = seconds > 0
-      ? Math.floor(seconds/86400) + ' hari · ' + Math.floor(seconds/3600)%24 + ' jam · ' + Math.floor(seconds/60)%60 + ' menit menuju akad'
+    const seconds = Math.max(0, Math.floor((date - Date.now()) / 1000));
+    const units = {days:Math.floor(seconds/86400), hours:Math.floor(seconds/3600)%24, minutes:Math.floor(seconds/60)%60, seconds:seconds%60};
+    for (const [unit, value] of Object.entries(units)) {
+      const cell = tiles.querySelector('[data-unit="' + unit + '"]');
+      const text = String(value).padStart(2, '0');
+      if (cell.textContent !== text) cell.textContent = text;
+    }
+    tiles.hidden = seconds === 0;
+    const note = seconds > 0
+      ? units.days + ' hari ' + units.hours + ' jam ' + units.minutes + ' menit menuju akad'
       : 'Hari yang dinantikan telah tiba.';
+    // Screen readers get the minute-level summary, not a per-second stream.
+    if ($('#countdown').dataset.note !== note) $('#countdown').dataset.note = $('#countdown').textContent = note;
   }
   tick();
-  setInterval(tick, 15000);
+  setInterval(tick, 1000);
   const form = $('#rsvpForm');
   for (let pax=1; pax <= (guest?.maxPax || 1); pax++) form.elements.pax.add(new Option(pax + ' orang', pax));
   form.elements.status.onchange = () => {form.elements.pax.disabled = form.elements.status.value !== 'attending';};

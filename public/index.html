@@ -9,6 +9,7 @@
   <script src="/app.js" defer></script>
   <script src="/minang.js" defer></script>
   <script src="/jalinan.js" defer></script>
+  <script src="/decor.js" defer></script>
 </head>
 <body>
   <main id="welcome" aria-label="Pembuka undangan pernikahan">
@@ -18,9 +19,12 @@
         <img class="intro-couple" src="/assets/couple.png" alt="">
       </div>
       <div class="intro-copy">
-        <p>Undangan Pernikahan</p>
+        <p class="intro-bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <p class="intro-kicker">Undangan Pernikahan</p>
         <h1 id="introNames">Annisa &amp; Satria</h1>
+        <div class="intro-divider" aria-hidden="true"><span>✥</span></div>
         <p id="introDate"></p>
+        <p class="intro-guest">Kepada Yth. Bapak/Ibu/Saudara/i<strong id="introGuest">Tamu Undangan</strong></p>
         <button class="primary" id="enterAlbum">Masuk ke album <span aria-hidden="true">→</span></button>
       </div>
     </div>
@@ -49,10 +53,9 @@
         <i class="butterfly"></i><i class="butterfly"></i><i class="butterfly"></i>
       </div>
     </aside>
-    <div class="paper">
+    <div class="paper"><div class="page-shine" aria-hidden="true"><i></i></div>
       <div class="page-meta"><span id="chapterName">Sampul</span><span id="folio"></span></div>
-      <section id="top" class="leaf cover"><p class="dedication">Bismillahirrahmanirrahim</p><h1 id="coupleNames">Annisa &amp; Satria</h1><p id="coverDate"></p><div class="recipient">Kepada Yth.<strong id="guestName">Tamu Undangan</strong></div><button class="primary" id="openInvitation" disabled>Buka undangan <span>→</span></button></section>
-      <section id="letter" class="leaf" hidden><p class="dedication">Assalamualaikum warahmatullahi wabarakatuh</p><h2>Dengan restu<br><em>keluarga kami.</em></h2><p>Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p><p class="signature" id="signature"></p></section>
+      <section id="top" class="leaf cover"><p class="dedication">Bismillahirrahmanirrahim</p><h1 id="coupleNames">Annisa &amp; Satria</h1><p id="coverDate"></p><figure class="ayat" aria-labelledby="ayatSource"><p class="ayat-arabic" lang="ar" dir="rtl">وَمِنْ آيَاتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍ لِّقَوْمٍ يَتَفَكَّرُونَ</p><blockquote>“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir.”</blockquote><figcaption id="ayatSource">QS. Ar-Rum · Ayat 21</figcaption></figure><p class="dedication">Assalamualaikum warahmatullahi wabarakatuh</p><p>Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada pernikahan kami.</p><div class="recipient">Kepada Yth.<strong id="guestName">Tamu Undangan</strong></div><button class="primary" id="openInvitation" disabled>Buka undangan <span>→</span></button></section>
       <section id="jalinan" class="leaf" hidden>
         <h2>Jalan <em>bertemu.</em></h2>
         <p>Antarkan Satria ke Annisa. Geser atau ketuk petak yang bersisian, lewati angka 1–6 berurutan, dan isi semua petak tepat sekali.</p>
@@ -64,18 +67,57 @@
         <p id="pathStatus" role="status" class="feedback"></p>
         <div class="path-actions"><button id="undoPath" class="quiet">← Satu langkah</button><button id="resetPath" class="quiet">Acak &amp; mulai ulang</button></div>
       </section>
-      <section id="details" class="leaf" hidden><h2>Hari <em>bahagia.</em></h2><p id="eventDate"></p><dl id="schedule"></dl><a class="action" id="mapLink" target="_blank" rel="noreferrer">Petunjuk arah ↗</a><p class="feedback" id="countdown"></p></section>
-      <section id="songket" class="leaf" hidden><h2>Sepasang <em>motif.</em></h2><p>Balik dua keping songket. Temukan tiga pasangan untuk mendapat stempel penenun.</p><div id="tiles" class="tiles"></div><p class="feedback" id="matchStatus" role="status"></p><button class="quiet" id="shuffle">Acak &amp; main lagi</button></section>
-      <section id="rsvp" class="leaf" hidden><h2>Kehadiran <em>&amp; doa.</em></h2><form id="rsvpForm"><label>Kehadiran<select name="status"><option value="attending">Insyaallah hadir</option><option value="not_attending">Berhalangan hadir</option></select></label><label>Jumlah tamu<select name="pax"></select></label><label>Catatan (opsional)<input name="note" maxlength="300"></label><label>Ucapan &amp; doa (opsional)<textarea name="message" minlength="3" maxlength="500"></textarea></label><button class="primary">Kirim konfirmasi</button><output aria-live="polite"></output></form><div id="published"></div></section>
+      <section id="details" class="leaf" hidden>
+        <h2>Hari <em>bahagia.</em></h2>
+        <div class="date-medallion">
+          <span class="dm-ornament" aria-hidden="true">✥</span>
+          <span id="dmWeekday" aria-hidden="true"></span>
+          <strong id="dmDay" aria-hidden="true"></strong>
+          <span id="dmMonth" aria-hidden="true"></span>
+          <p id="eventDate" class="visually-hidden"></p>
+        </div>
+        <div class="countdown-tiles" id="countdownTiles" aria-hidden="true">
+          <div><b data-unit="days">0</b><small>Hari</small></div>
+          <div><b data-unit="hours">0</b><small>Jam</small></div>
+          <div><b data-unit="minutes">0</b><small>Menit</small></div>
+          <div><b data-unit="seconds">0</b><small>Detik</small></div>
+        </div>
+        <p class="feedback countdown-note" id="countdown"></p>
+        <div class="event-cards">
+          <article class="event-card">
+            <svg class="event-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="19" cy="29" r="11"/><circle cx="29" cy="29" r="11"/><path d="M24 8l4 5-4 4-4-4z"/></svg>
+            <h3>Akad Nikah</h3>
+            <p id="akadTime"></p>
+          </article>
+          <article class="event-card">
+            <svg class="event-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24c-3-7-11-8-11-2s8 5 11 2zm0 0c3-7 11-8 11-2s-8 5-11 2zm0 0c-7 3-8 11-2 11s5-8 2-11zm0 0c7 3 8 11 2 11s-5-8-2-11z"/><circle cx="24" cy="24" r="3"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6"/></svg>
+            <h3>Resepsi</h3>
+            <p id="resepsiTime"></p>
+          </article>
+        </div>
+        <div class="venue-card">
+          <svg class="event-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg>
+          <div>
+            <h3 id="venueName"></h3>
+            <p id="venueAddress"></p>
+            <a class="action" id="mapLink" target="_blank" rel="noreferrer">Petunjuk arah ↗</a>
+          </div>
+        </div>
+      </section>
+      <section id="rsvp" class="leaf" hidden><h2>Kehadiran <em>&amp; doa.</em></h2><p class="rsvp-intro">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p><form id="rsvpForm" class="rsvp-card"><label>Kehadiran<select name="status"><option value="attending">Insyaallah hadir</option><option value="not_attending">Berhalangan hadir</option></select></label><label>Jumlah tamu<select name="pax"></select></label><label>Catatan (opsional)<input name="note" maxlength="300"></label><label>Ucapan &amp; doa (opsional)<textarea name="message" minlength="3" maxlength="500"></textarea></label><button class="primary">Kirim konfirmasi</button><output aria-live="polite"></output></form><div id="published"></div></section>
       <section id="collection" class="leaf" hidden>
         <h2>Kenang-<em>kenangan.</em></h2>
         <p>Terima kasih telah membuka undangan kami. Stempel yang Anda kumpulkan tersimpan di perangkat ini.</p>
         <div id="stamps" class="stamps"></div>
-        <button id="openStory" class="primary" aria-haspopup="dialog" aria-controls="storyDialog" hidden>
+        <button id="openStory" class="primary" aria-haspopup="dialog" aria-controls="storyDialog">
           <span class="story-thumb" aria-hidden="true"></span>
-          <span class="story-invite"><small>Semua stempel terkumpul</small><strong>Buka foto Story Anda</strong></span>
+          <span class="story-invite"><small>Kenang-kenangan untuk Anda</small><strong>Buka foto Story Anda</strong></span>
           <span class="story-arrow" aria-hidden="true">→</span>
         </button>
+        <div class="closing">
+          <p class="dedication">Wassalamualaikum warahmatullahi wabarakatuh</p>
+          <p class="closing-sign">Kami yang berbahagia,<strong id="closingNames">Annisa &amp; Satria</strong></p>
+        </div>
       </section>
       <div id="loadStatus" role="status"></div>
       <footer class="turn" hidden><a id="prev">← Kembali</a><a id="next" class="primary">Selanjutnya →</a></footer>
@@ -89,17 +131,6 @@
     <img id="rewardPhoto" alt="Kenang-kenangan pernikahan untuk IG Story" hidden>
     <a id="downloadPhoto" class="primary" download="kenangan-pernikahan.jpg" hidden>Simpan foto Story</a>
     <button id="retryPhoto" class="primary" hidden>Coba lagi</button>
-  </dialog>
-  <dialog id="motifAward" class="award-dialog" aria-labelledby="awardTitle" aria-describedby="awardNote">
-    <div class="reunion-portrait" aria-hidden="true">
-      <img src="/assets/couple.png" alt="">
-      <span class="award-emblem">◇</span>
-    </div>
-    <div class="reunion-message">
-      <h2 id="awardTitle">Selamat!</h2>
-      <p id="awardNote">Anda berhasil menemukan ketiga pasangan motif songket. Stempel <strong>Penenun</strong> kini ada di koleksi Anda.</p>
-      <form method="dialog"><button class="primary" autofocus>Kembali ke album</button></form>
-    </div>
   </dialog>
   <dialog id="pathAward" class="award-dialog" aria-labelledby="pathAwardTitle" aria-describedby="pathAwardNote">
     <div class="reunion-portrait">

@@ -1,6 +1,5 @@
 ﻿const stampTypes = [
-  ['letter','Surat terbuka','✉'], ['songket','Penenun','◇'],
-  ['jalinan','Jalinan hati','♥'], ['rsvp','Kabar tamu','✓']
+  ['letter','Surat terbuka','✉'], ['jalinan','Jalinan hati','♥'], ['rsvp','Kabar tamu','✓']
 ];
 const storageKey = 'album-minang-v1:' + token;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,7 +37,18 @@ $('#enterAlbum').onclick = async () => {
   albumShell.hidden = false;
   albumShell.inert = true;
   if (!reducedMotion.matches) {
-    const exit = welcome.animate([{opacity:1},{opacity:0}], {duration:1000, easing:'ease-in-out', fill:'forwards'});
+    // The cover lifts away like a veil while the album rises into place beneath it.
+    const exit = welcome.animate([
+      {opacity:1, transform:'scale(1)', filter:'blur(0) brightness(1)'},
+      {opacity:.85, transform:'scale(1.03)', filter:'blur(0) brightness(1.25)', offset:.35},
+      {opacity:0, transform:'scale(1.08)', filter:'blur(6px) brightness(1.5)'}
+    ], {duration:1300, easing:'cubic-bezier(.6,0,.3,1)', fill:'forwards'});
+    $('#book').animate([
+      {opacity:0, transform:'translateY(36px) scale(.96)'},
+      {opacity:1, transform:'none'}
+    ], {duration:1300, delay:350, easing:'cubic-bezier(.2,.75,.25,1)', fill:'backwards'});
+    $('.mast').animate([{opacity:0, transform:'translateY(-12px)'},{opacity:1, transform:'none'}],
+      {duration:900, delay:700, easing:'ease-out', fill:'backwards'});
     await exit.finished;
   }
   welcome.hidden = true;
@@ -78,66 +88,13 @@ function displayStamps() {
     button.onclick = () => {location.hash = id;};
     shelf.append(button);
   }
-  $('#openStory').hidden = count !== stampTypes.length;
-  $('#stampCount').textContent = count + ' dari ' + availableStamps.length + ' stempel terkumpul' + (count === stampTypes.length ? ' ? Foto tersedia di koleksi' : '');
+  $('#stampCount').textContent = count + ' dari ' + availableStamps.length + ' stempel terkumpul';
 }
 
-const motifs = [['◇','Belah ketupat'],['✿','Bunga'],['✦','Bintang']];
-let firstTile, locked, matches, turnTimer;
-function resetTiles() {
-  clearTimeout(turnTimer);
-  firstTile = null;
-  locked = false;
-  matches = 0;
-  const deck = [...motifs, ...motifs];
-  for (let i=deck.length-1; i>0; i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [deck[i],deck[j]]=[deck[j],deck[i]];
-  }
-  $('#tiles').replaceChildren();
-  $('#matchStatus').textContent = '0 dari 3 pasangan ditemukan.';
-  deck.forEach(([symbol,name],index) => {
-    const tile = element('button','❖');
-    const backLabel = 'Balik keping ' + (index+1);
-    tile.setAttribute('aria-label',backLabel);
-    tile.dataset.back = backLabel;
-    tile.onclick = () => {
-      if (locked || tile === firstTile) return;
-      tile.classList.add('revealed');
-      tile.textContent = symbol;
-      tile.setAttribute('aria-label',name);
-      if (!firstTile) {firstTile=tile; return;}
-      const pair = [firstTile,tile];
-      firstTile = null;
-      if (pair[0].textContent === symbol) {
-        pair.forEach(piece => {piece.disabled=true; piece.classList.add('matched');});
-        matches++;
-        $('#matchStatus').textContent = matches + ' dari 3 pasangan ditemukan.';
-        if (matches === 3) {
-          award('songket');
-          $('#matchStatus').textContent = 'Semua motif berpasangan. Stempel Penenun menjadi milik Anda!';
-          $('#motifAward').showModal();
-        }
-      } else {
-        locked = true;
-        $('#matchStatus').textContent = 'Motifnya berbeda. Coba pasangan lain.';
-        turnTimer = setTimeout(() => {
-          pair.forEach(piece => {
-            piece.classList.remove('revealed');
-            piece.textContent='❖';
-            piece.setAttribute('aria-label',piece.dataset.back);
-          });
-          locked=false;
-        },900);
-      }
-    };
-    $('#tiles').append(tile);
-  });
-}
 function startAlbum() {
   const chapters = [
-    ['top','Sampul'], ['letter','Surat undangan'],
-    ['jalinan','ZIP / Jalan bertemu'], ['details','Detail acara'], ['songket','Sepasang motif'],
+    ['top','Sampul & surat undangan'],
+    ['jalinan','ZIP / Jalan bertemu'], ['details','Detail acara'],
     ['rsvp','Kehadiran & doa'], ['collection','Koleksi stempel']
   ];
   let previousIndex = null;
@@ -172,9 +129,20 @@ function startAlbum() {
         {transform:'perspective(1400px) rotateY(' + direction * 15 + 'deg)', opacity:0},
         {transform:flat, opacity:1}
       ], {duration:600, easing:'cubic-bezier(.18,.52,.28,1)'});
+      // A sweep of gold light crosses the page, then its contents settle in one by one.
+      $('.page-shine i').animate([
+        {transform:'translateX(' + (direction > 0 ? '-120%' : '120%') + ') skewX(-18deg)', opacity:0},
+        {opacity:1, offset:.3},
+        {transform:'translateX(' + (direction > 0 ? '220%' : '-220%') + ') skewX(-18deg)', opacity:0}
+      ], {duration:1100, delay:120, easing:'cubic-bezier(.4,0,.2,1)'});
+      [...leaf.children].forEach((child, i) => child.animate([
+        {opacity:0, transform:'translateY(16px)', filter:'blur(4px)'},
+        {opacity:1, transform:'none', filter:'blur(0)'}
+      ], {duration:560, delay:160 + i * 75, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'}));
     }
     previousIndex = index;
-    if (id==='letter') award('letter');
+    document.body.dataset.page = id;
+    if (id==='top') award('letter');
     $('#chapterName').textContent = label;
     $('#folio').textContent = 'Lembar ' + (index+1) + ' / ' + chapters.length;
     $('.paper').style.setProperty('--page-progress', ((index+1)/chapters.length*100) + '%');
@@ -185,23 +153,17 @@ function startAlbum() {
     $('#next').textContent = next ? 'Selanjutnya →' : 'Ke sampul ↺';
     if ($('#preview').open) $('#preview').close();
     if ($('#storyDialog').open) $('#storyDialog').close();
-    if ($('#motifAward').open) $('#motifAward').close();
     if ($('#pathAward').open) $('#pathAward').close();
     const heading = leaf.querySelector('h1,h2');
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
-  resetTiles();
-  $('#shuffle').onclick = resetTiles;
   displayStamps();
   $('#openInvitation').disabled = false;
-  $('#openInvitation').onclick = () => {location.hash='letter';};
+  $('#openInvitation').onclick = () => {location.hash='jalinan';};
   window.addEventListener('hashchange',route);
   window.addEventListener('album-enter',route);
-  $('#motifAward').addEventListener('close', () => {
-    if (!$('#songket').hidden) $('#next').focus({preventScroll:true});
-  });
   route();
 }
 
@@ -314,7 +276,7 @@ async function preparePhoto() {
     ctx.fillStyle = '#fff2de';
     line($('#guestName').textContent, '51px Georgia, serif', 1686, 730);
     stampTypes.forEach(([, , symbol], index) => {
-      const x = 387 + index * 102;
+      const x = 540 + (index - (stampTypes.length - 1) / 2) * 102;
       ctx.beginPath();
       ctx.arc(x, 1760, 33, 0, 2 * Math.PI);
       ctx.stroke();
