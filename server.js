@@ -91,7 +91,7 @@ function api(store, method, url, input) {
     if (!guest || !Number.isInteger(pax) || pax < 0 || pax > guest.maxPax || (status === 'attending' && pax < 1)) return result(400, { error: 'Data RSVP tidak valid.' });
     const existing = store.rsvps.find(r => r.guestId === guest.id); const record = { id: existing?.id || id('rsvp'), guestId: guest.id, guestName: guest.displayName, status, pax, note: String(input.note || '').slice(0, 300), updatedAt: new Date().toISOString() };
     const message = String(input.message || '').trim();
-    if (message && (message.length < 3 || message.length > 500)) return result(400, { error: 'Isi ucapan dengan 3?500 karakter.' });
+    if (message && (message.length < 3 || message.length > 500)) return result(400, { error: 'Isi ucapan dengan 3–500 karakter.' });
     if (existing) Object.assign(existing, record);
     else store.rsvps.push(record);
     let wish;
@@ -110,7 +110,7 @@ function api(store, method, url, input) {
   }
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     if (pathname === '/api/admin/overview' && method === 'GET') return result(200, { settings: store.settings, guests: store.guests, rsvps: store.rsvps, guestbook: store.guestbook, stories: store.stories, gallery: store.gallery, audit: store.audit.slice(-20).reverse() });
-    if (pathname === '/api/admin/settings' && method === 'PUT') { store.settings = { ...store.settings, ...Object.fromEntries(Object.keys(store.settings).map(k => [k, String(input[k] ?? store.settings[k]).slice(0, 1000)])) }; audit(store, 'update', 'settings', 'settings'); return result(200, store.settings); }
+    if (pathname === '/api/admin/settings' && method === 'PUT') { if (input.eventDate !== undefined && Number.isNaN(Date.parse(input.eventDate))) return result(400, { error: 'Tanggal acara tidak valid.' }); if (input.mapUrl && !/^https?:\/\//i.test(String(input.mapUrl))) return result(400, { error: 'Link peta harus diawali http:// atau https://.' }); store.settings = { ...store.settings, ...Object.fromEntries(Object.keys(store.settings).map(k => [k, String(input[k] ?? store.settings[k]).slice(0, 1000)])) }; audit(store, 'update', 'settings', 'settings'); return result(200, store.settings); }
     if (pathname === '/api/admin/gallery' && method === 'POST') {
       const imageUrl = String(input.imageUrl || '').trim(); const caption = String(input.caption || '').trim(); const category = String(input.category || 'Other').trim();
       if (!/^https?:\/\//i.test(imageUrl) || !caption || caption.length > 160 || category.length > 60) return result(400, { error: 'URL foto, caption, dan kategori wajib valid.' });
@@ -125,8 +125,27 @@ function api(store, method, url, input) {
       audit(store, 'update', 'gallery', photo.id); return result(200, photo);
     }
     const match = pathname.match(/^\/api\/admin\/(guestbook|gallery|stories)\/([^/]+)\/(approve|hide|delete)$/);
-    if (match && method === 'POST') { const [, collection, itemId, action] = match; const list = collection === 'guestbook' ? store.guestbook : collection === 'gallery' ? store.gallery : store.stories; const item = list.find(x => x.id === itemId); if (!item) return result(404, { error: 'Data tidak ditemukan.' }); if (action === 'delete') list.splice(list.indexOf(item), 1); else item.status = action === 'approve' ? 'published' : 'hidden'; audit(action, collection, itemId); return result(200, { ok: true }); }
-    if (pathname === '/api/admin/guests' && method === 'POST') { if (!input.displayName) return result(400, { error: 'Nama tamu wajib diisi.' }); const guest = { id: id('guest'), displayName: String(input.displayName).slice(0, 100), token: String(input.token || input.displayName).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'), maxPax: Math.max(1, Math.min(10, Number(input.maxPax) || 1)), active: true }; store.guests.push(guest); audit(store, 'create', 'guest', guest.id); return result(201, guest); }
+    if (match && method === 'POST') { const [, collection, itemId, action] = match; const list = collection === 'guestbook' ? store.guestbook : collection === 'gallery' ? store.gallery : store.stories; const item = list.find(x => x.id === itemId); if (!item) return result(404, { error: 'Data tidak ditemukan.' }); if (action === 'delete') list.splice(list.indexOf(item), 1); else item.status = action === 'approve' ? 'published' : 'hidden'; audit(store, action, collection, itemId); return result(200, { ok: true }); }
+    if (pathname === '/api/admin/guests' && method === 'POST') {
+      const displayName = String(input.displayName || '').trim();
+      if (!displayName) return result(400, { error: 'Nama tamu wajib diisi.' });
+      // Tokens become invitation links, so keep them unique and URL-safe.
+      const base = String(input.token || displayName).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'tamu';
+      let token = base;
+      for (let n = 2; store.guests.some(g => g.token === token); n++) token = base + '-' + n;
+      const guest = { id: id('guest'), displayName: displayName.slice(0, 100), token, maxPax: Math.max(1, Math.min(10, Number(input.maxPax) || 1)), active: true };
+      store.guests.push(guest); audit(store, 'create', 'guest', guest.id); return result(201, guest);
+    }
+    const guestEdit = pathname.match(/^\/api\/admin\/guests\/([^/]+)(\/delete)?$/);
+    if (guestEdit && method === 'POST') {
+      const guest = store.guests.find(g => g.id === guestEdit[1]);
+      if (!guest) return result(404, { error: 'Tamu tidak ditemukan.' });
+      if (guestEdit[2]) { store.guests.splice(store.guests.indexOf(guest), 1); store.rsvps = store.rsvps.filter(r => r.guestId !== guest.id); audit(store, 'delete', 'guest', guest.id); return result(200, { ok: true }); }
+      if (input.displayName !== undefined) { const name = String(input.displayName).trim(); if (!name) return result(400, { error: 'Nama tamu wajib diisi.' }); guest.displayName = name.slice(0, 100); }
+      if (input.maxPax !== undefined) guest.maxPax = Math.max(1, Math.min(10, Number(input.maxPax) || 1));
+      if (input.active !== undefined) guest.active = Boolean(input.active);
+      audit(store, 'update', 'guest', guest.id); return result(200, guest);
+    }
     if (pathname.startsWith('/api/admin/') && method !== 'GET') return result(404, { error: 'Endpoint admin tidak ditemukan.' });
   }
   return result(404, { error: 'Endpoint tidak ditemukan.' });
