@@ -207,24 +207,38 @@ $('#openStory').onclick = () => {
 $('#retryPhoto').onclick = preparePhoto;
 let preparingPhoto = false;
 async function preparePhoto() {
-  const portrait = $('.plate .couple');
   const link = $('#downloadPhoto');
   if (preparingPhoto || link.hasAttribute('href')) return;
   preparingPhoto = true;
   $('#retryPhoto').hidden = true;
   $('#storyStatus').textContent = 'Menyiapkan foto…';
   try {
-    async function artwork(filename) {
-      const image = new Image();
-      image.src = '/assets/' + filename;
-      await image.decode();
-      return image;
+    // Phones can reject img.decode() (Safari always does for SVG, others under memory
+    // pressure) and mobile networks drop requests, so an image counts as ready once it
+    // loads, gets one retry, and resolves to null instead of failing the whole photo.
+    function loadOnce(src) {
+      return new Promise(resolve => {
+        const image = new Image();
+        const timer = setTimeout(() => resolve(null), 20000);
+        image.onload = async () => {
+          clearTimeout(timer);
+          try { await image.decode(); } catch {}
+          resolve(image.naturalWidth ? image : null);
+        };
+        image.onerror = () => { clearTimeout(timer); resolve(null); };
+        image.src = src;
+      });
     }
-    const palace = $('.plate .palace');
-    const [weave, flowers, butterfly, landscape] = await Promise.all([
+    async function artwork(filename) {
+      return await loadOnce('/assets/' + filename) || await loadOnce('/assets/' + filename + '?retry=' + Date.now());
+    }
+    const [weave, flowers, butterfly, landscape, couple, palace] = await Promise.all([
       artwork('songket-weave.svg'), artwork('dahlia-songket.png'), artwork('kupu-emas.png'),
-      artwork('taman-senja.jpg'), portrait.decode(), palace.decode()
+      artwork('taman-senja.jpg'), artwork('couple.png'), artwork('rumah-gadang.png')
     ]);
+    // The couple is the point of the photo; every other image is decoration.
+    if (!couple) throw new Error('portrait unavailable');
+    const portrait = couple;
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1920;
@@ -236,10 +250,12 @@ async function preparePhoto() {
     wine.addColorStop(1, '#310a1c');
     ctx.fillStyle = wine;
     ctx.fillRect(0, 0, 1080, 1920);
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = ctx.createPattern(weave, 'repeat');
-    ctx.fillRect(0, 0, 1080, 1920);
-    ctx.globalAlpha = 1;
+    if (weave) {
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = ctx.createPattern(weave, 'repeat');
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = '#dbb273';
     ctx.lineWidth = 3;
     ctx.strokeRect(34, 34, 1012, 1852);
@@ -247,7 +263,8 @@ async function preparePhoto() {
 
     // Anchor each ornament at its centre so the mirrored sprays hug the frame.
     function ornament(image, x, y, span, angle = 0, mirror = false) {
-      const h = span * image.naturalHeight / image.naturalWidth;
+      if (!image) return;
+      const h =span * image.naturalHeight / image.naturalWidth;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle * Math.PI / 180);
@@ -266,9 +283,12 @@ async function preparePhoto() {
     ctx.lineTo(138, 1242);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(landscape, 138, 268, 804, 804 * landscape.naturalHeight / landscape.naturalWidth);
-    const palaceHeight = 900 * palace.naturalHeight / palace.naturalWidth;
-    ctx.drawImage(palace, 90, 950 - palaceHeight, 900, palaceHeight);
+    if (landscape) ctx.drawImage(landscape, 138, 268, 804, 804 * landscape.naturalHeight / landscape.naturalWidth);
+    else { ctx.fillStyle = '#c98a6a'; ctx.fillRect(138, 268, 804, 974); }
+    if (palace) {
+      const palaceHeight = 900 * palace.naturalHeight / palace.naturalWidth;
+      ctx.drawImage(palace, 90, 950 - palaceHeight, 900, palaceHeight);
+    }
     const scale = Math.min(775 / portrait.naturalWidth, 865 / portrait.naturalHeight);
     const width = portrait.naturalWidth * scale;
     const height = portrait.naturalHeight * scale;
