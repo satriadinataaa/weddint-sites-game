@@ -56,8 +56,21 @@ async function init() {
   $('#dmWeekday').textContent = part({weekday:'long'});
   $('#dmDay').textContent = part({day:'numeric'});
   $('#dmMonth').textContent = part({month:'long', year:'numeric'});
-  $('#akadTime').textContent = settings.ceremonyTime;
-  $('#resepsiTime').textContent = settings.receptionTime;
+  // "08:00 - 10:00 WIB" is set as a large starting hour with the rest below it; any other wording stays as written.
+  for (const [id, text] of [['#akadTime', settings.ceremonyTime], ['#resepsiTime', settings.receptionTime]]) {
+    const hours = /^\s*(\d{1,2}[:.]\d{2})\s*[-–]\s*(.+?)\s*$/.exec(text || '');
+    if (hours) $(id).replaceChildren(element('b', hours[1]), ' ', element('span', 'sampai ' + hours[2]));
+    else $(id).textContent = text;
+  }
+  const pair = $('.acara-pair');
+  if ('IntersectionObserver' in window) {
+    pair.classList.add('waiting');
+    new IntersectionObserver((entries, watcher) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      watcher.disconnect();
+      pair.classList.remove('waiting');
+    }, {threshold:.25}).observe(pair);
+  }
   $('#venueName').textContent = settings.venue;
   $('#venueAddress').textContent = settings.address;
   $('#mapLink').href = settings.mapUrl;

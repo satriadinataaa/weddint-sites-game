@@ -35,7 +35,7 @@
       <span class="gate-wait">✥</span>
       <div class="gate-view">
         <div class="gate-land scenery"><img src="/assets/langit-senja.webp" alt=""><img class="branches" src="/assets/dahan.webp" alt=""></div>
-        <div class="gate-palace homestead"><i class="meadow"></i><img class="yard" src="/assets/halaman-rumah.webp" alt=""><img class="house" src="/assets/rumah-gadang-songket.webp" alt=""></div>
+        <div class="gate-palace homestead"><i class="meadow"></i><img class="yard" src="/assets/halaman-rumah.webp" alt=""><img class="house" src="/assets/rumah-gadang-songket.webp" alt=""><img class="yard villagers" src="/assets/warga.webp" alt=""></div>
         <img class="gate-bloom" src="/assets/dahlia-songket.webp" alt="">
         <img class="gate-bloom right" src="/assets/dahlia-songket.webp" alt="">
       </div>
@@ -94,11 +94,42 @@
           <p id="countdown" class="by-hand"></p>
           <p id="eventDate" class="visually-hidden"></p>
         </div>
-        <dl class="schedule">
-          <div><dt>Akad nikah</dt><dd id="akadTime"></dd></div>
-          <div><dt>Resepsi</dt><dd id="resepsiTime"></dd></div>
-          <div><dt>Tempat</dt><dd><span id="venueName"></span><small id="venueAddress"></small><a id="mapLink" target="_blank" rel="noreferrer">Lihat di peta</a></dd></div>
-        </dl>
+        <div class="acara-pair">
+          <article class="acara acara-akad" aria-labelledby="akadTitle">
+            <svg class="acara-shape" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="akadFill" cx=".5" cy=".48" r=".75"><stop stop-color="#fff6e0"/><stop offset=".6" stop-color="#fbdca0"/><stop offset="1" stop-color="#eeb35c"/></radialGradient>
+                <linearGradient id="akadEdge" x2="1" y2="1"><stop stop-color="#ffeab8"/><stop offset=".35" stop-color="#c98f3d"/><stop offset=".6" stop-color="#ffe2a0"/><stop offset="1" stop-color="#a86a24"/></linearGradient>
+                <linearGradient id="akadLight"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff4d6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <clipPath id="akadClip"><path d="M2 2C24 27 52 35 80 35S136 27 158 2V211Q158 218 151 218H9Q2 218 2 211Z"/></clipPath>
+              </defs>
+              <path d="M2 2C24 27 52 35 80 35S136 27 158 2V211Q158 218 151 218H9Q2 218 2 211Z" fill="url(#akadFill)" stroke="url(#akadEdge)" stroke-width="2.5"/>
+              <path class="acara-line" d="M9 20C29 36 54 43 80 43S131 36 151 20V206Q151 211 146 211H14Q9 211 9 206Z" fill="none" stroke-width="1"/>
+              <g clip-path="url(#akadClip)"><rect class="acara-light" x="-70" y="-10" width="56" height="240" fill="url(#akadLight)"/></g>
+            </svg>
+            <h3 id="akadTitle">Akad nikah</h3>
+            <p class="acara-time" id="akadTime"></p>
+          </article>
+          <article class="acara acara-resepsi" aria-labelledby="resepsiTitle">
+            <svg class="acara-shape" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="resepsiFill" cx=".5" cy=".48" r=".75"><stop stop-color="#7d1a2c"/><stop offset=".6" stop-color="#560f1e"/><stop offset="1" stop-color="#35070f"/></radialGradient>
+                <linearGradient id="resepsiEdge" x2="1" y2="1"><stop stop-color="#ffeab8"/><stop offset=".35" stop-color="#c98f3d"/><stop offset=".6" stop-color="#ffe2a0"/><stop offset="1" stop-color="#a86a24"/></linearGradient>
+                <linearGradient id="resepsiLight"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff4d6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <clipPath id="resepsiClip"><path d="M2 2C24 27 52 35 80 35S136 27 158 2V211Q158 218 151 218H9Q2 218 2 211Z"/></clipPath>
+              </defs>
+              <path d="M2 2C24 27 52 35 80 35S136 27 158 2V211Q158 218 151 218H9Q2 218 2 211Z" fill="url(#resepsiFill)" stroke="url(#resepsiEdge)" stroke-width="2.5"/>
+              <path class="acara-line" d="M9 20C29 36 54 43 80 43S131 36 151 20V206Q151 211 146 211H14Q9 211 9 206Z" fill="none" stroke-width="1"/>
+              <g clip-path="url(#resepsiClip)"><rect class="acara-light" x="-70" y="-10" width="56" height="240" fill="url(#resepsiLight)"/></g>
+            </svg>
+            <h3 id="resepsiTitle">Resepsi</h3>
+            <p class="acara-time" id="resepsiTime"></p>
+          </article>
+        </div>
+        <div class="acara-place">
+          <p><span>Akad dan resepsi di tempat yang sama</span><strong id="venueName"></strong><span id="venueAddress"></span></p>
+          <a id="mapLink" target="_blank" rel="noreferrer">Lihat di peta</a>
+        </div>
       </section>
       <section id="rsvp" class="leaf" hidden><h2>Konfirmasi kehadiran</h2><p class="rsvp-intro">Mohon kabari kami apakah Anda bisa hadir.</p><form id="rsvpForm" class="rsvp-card"><label>Kehadiran<select name="status"><option value="attending">Insyaallah datang</option><option value="not_attending">Maaf, belum bisa datang</option></select></label><label>Jumlah tamu<select name="pax"></select></label><label>Catatan (opsional)<input name="note" maxlength="300"></label><label>Ucapan dan doa (opsional)<textarea name="message" minlength="3" maxlength="500"></textarea></label><button class="primary">Kirim</button><output aria-live="polite"></output></form><div id="published"></div></section>
       <section id="jalinan" class="leaf" hidden>
