@@ -6,21 +6,103 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const welcome = $('#welcome');
 const albumShell = $('#albumShell');
 const filmControl = $('#filmControl');
+const gate = $('#gate');
+const skipIntro = $('#skipIntro');
 let introAnimations = [];
+let introRun = 0;
 function updateFilmControl(label) {
   filmControl.textContent = label;
   filmControl.setAttribute('aria-label', label + ' animasi pembuka');
 }
-function playIntro() {
+// Resolves once an image has loaded or failed. Safari may never settle img.decode().
+function settled(image) {
+  return image.complete ? Promise.resolve() : new Promise(done => {
+    image.addEventListener('load', done, {once:true});
+    image.addEventListener('error', done, {once:true});
+  });
+}
+function endIntro() {
+  gate.hidden = true;
+  welcome.classList.remove('opening');
+  if (document.activeElement === skipIntro) $('#enterAlbum').focus({preventScroll:true});
+  skipIntro.hidden = true;
+  updateFilmControl('Putar ulang');
+}
+// The carved gate opens and the camera glides through it to the rumah gadang, whose
+// position then matches the opening page exactly, so one dissolves into the other.
+async function playIntro() {
+  const run = ++introRun;
   introAnimations.forEach(animation => animation.cancel());
-  introAnimations = ['.intro-palace','.intro-couple','.intro-copy h1'].map((selector,index) =>
-    $(selector).animate([
-      {opacity:0, transform:'translateY(10px)'},
-      {opacity:1, transform:'translateY(0)'}
-    ], {duration:2000, delay:index*240, easing:'ease-out', fill:'backwards'})
-  );
-  introAnimations.at(-1).onfinish = () => updateFilmControl('Putar ulang');
+  introAnimations = [];
+  gate.hidden = false;
+  gate.classList.remove('ready');
+  welcome.classList.add('opening', 'live');
+  welcome.scrollTop = 0;
+  skipIntro.hidden = false;
   updateFilmControl('Jeda');
+  await Promise.race([
+    Promise.all([...gate.querySelectorAll('img'), $('.intro-couple')].map(settled)),
+    new Promise(done => setTimeout(done, 9000))
+  ]);
+  if (run !== introRun) return;
+  // Without the gate artwork there is nothing to open: show the page itself.
+  if (![...gate.querySelectorAll('.gate-stage img')].every(image => image.naturalWidth)) return endIntro();
+  gate.classList.add('ready');
+
+  const stage = $('.gate-stage');
+  const width = innerWidth, height = innerHeight;
+  const stageWidth = stage.offsetWidth, stageHeight = stage.offsetHeight;
+  // The doorway is 460 x 960 on the 2400 x 1600 drawing, centred at 50% / 60%.
+  const through = 1.15 * Math.max(width / (stageWidth * 460/2400), (height/2 + stageHeight*.1) / (stageHeight*.3));
+  // Equal zoom ratios per step read as a steady walk; a linear scale would lurch at the start.
+  const walk = Array.from({length:25}, (_, i) => {
+    const t = i / 24, eased = t * t * (3 - 2*t);
+    return {transform:'scale(' + Math.pow(through, eased) + ')', opacity:t < .8 ? 1 : (1 - t) / .2};
+  });
+  const rest = $('.intro-palace').getBoundingClientRect();
+  const palace = $('.gate-palace');
+  Object.assign(palace.style, {left:rest.left + 'px', top:rest.top + 'px', width:rest.width + 'px'});
+  const far = Math.min(.62, stageWidth * 460/2400 * .92 / rest.width);
+  const aside = width/2 - rest.left - rest.width/2, lower = height*.66 - rest.bottom;
+  // It stays centred in the doorway while drawing nearer, and only then drifts to its place.
+  const smooth = t => t * t * (3 - 2*t);
+  const approach = Array.from({length:25}, (_, i) => {
+    const near = smooth(i / 24), drift = smooth(Math.max(0, i/24 - .45) / .55);
+    return {transform:'translate(' + aside*(1 - drift) + 'px,' + lower*(1 - near) + 'px) scale(' + Math.pow(far, 1 - near) + ')'};
+  });
+
+  const soft = 'cubic-bezier(.45,.05,.25,1)';
+  const add = (target, frames, delay, duration, easing = 'ease-in-out', extra = {}) => {
+    const animation = (typeof target === 'string' ? $(target) : target)
+      .animate(frames, {delay, duration, easing, fill:'both', ...extra});
+    introAnimations.push(animation);
+    return animation;
+  };
+  add('.gate-veil', [{opacity:1},{opacity:0}], 0, 1000, 'ease-out');
+  add('.gate-seam', [{opacity:0},{opacity:1, offset:.6},{opacity:0}], 600, 1500);
+  add('.gate-glow', [{opacity:0},{opacity:1, offset:.2},{opacity:.85, offset:.45},{opacity:0}], 700, 3500);
+  document.querySelectorAll('.gate-leaf').forEach((leaf, i) => {
+    add(leaf, [{transform:'rotateY(0deg)'},{transform:'rotateY(' + (i ? -98 : 98) + 'deg)'}], 1300, 2600, soft);
+    add(leaf.querySelector('i'), [{opacity:0},{opacity:.7}], 1300, 2600, soft);
+  });
+  add(stage, walk, 1900, 2800, 'linear');
+  add('.gate-land', [{transform:'scale(1)'},{transform:'scale(1.12)'}], 1300, 5200, 'ease-out');
+  add(palace, approach, 1900, 3300, 'linear');
+  document.querySelectorAll('.gate-bloom').forEach((bloom, i) => {
+    const flip = i ? 'scaleX(-1)' : 'scaleX(1)';
+    add(bloom, [
+      {transform:flip + ' translate(-45%,45%) scale(.8)', opacity:0},
+      {transform:flip + ' translate(0,0) scale(1)', opacity:1}
+    ], 3000, 1700, 'cubic-bezier(.2,.7,.2,1)');
+  });
+  add('.gate-view', [{opacity:1},{opacity:0}], 4800, 1200);
+  add('.intro-couple', [{opacity:0, transform:'translateY(26px)'},{opacity:1, transform:'none'}], 4900, 1400, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'});
+  // The text only becomes reachable when it starts to appear.
+  add(gate, [], 0, 5400).onfinish = () => welcome.classList.remove('opening');
+  [...$('.intro-copy').children].forEach((line, i) =>
+    add(line, [{opacity:0, transform:'translateY(14px)'},{opacity:1, transform:'none'}], 5400 + i*140, 1000, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'}));
+  try { await Promise.all(introAnimations.map(animation => animation.finished)); } catch { return; }
+  if (run === introRun) endIntro();
 }
 filmControl.onclick = () => {
   const active = introAnimations.filter(animation => animation.playState !== 'finished');
@@ -29,7 +111,13 @@ filmControl.onclick = () => {
   active.forEach(animation => resume ? animation.play() : animation.pause());
   updateFilmControl(resume ? 'Jeda' : 'Putar');
 };
-if (reducedMotion.matches) updateFilmControl('Putar');
+skipIntro.onclick = () => {
+  introRun++;
+  introAnimations.forEach(animation => animation.cancel());
+  introAnimations = [];
+  endIntro();
+};
+if (reducedMotion.matches) { endIntro(); updateFilmControl('Putar'); }
 else playIntro();
 $('#enterAlbum').onclick = async () => {
   if (welcome.inert) return;
@@ -99,87 +187,46 @@ function displayStamps() {
     const seal = element('b', '');
     seal.append(stampIcon(id));
     button.append(seal, label);
-    button.setAttribute('aria-label', label + (earned ? ', terkumpul' : ', buka halaman untuk mengumpulkan'));
-    button.onclick = () => {location.hash = id;};
+    button.setAttribute('aria-label', label + (earned ? ', terkumpul' : ', buka bagiannya untuk mengumpulkan'));
+    button.onclick = () => goTo(id);
     shelf.append(button);
   }
   $('#stampCount').textContent = count + ' dari ' + availableStamps.length + ' stempel terkumpul';
 }
 
+// Every section sits on one page; each block settles in as it scrolls into view.
 function startAlbum() {
-  const chapters = [
-    ['top','Sampul & surat undangan'],
-    ['jalinan','ZIP / Jalan bertemu'], ['details','Detail acara'],
-    ['rsvp','Kehadiran & doa'], ['hadiah','Tanda kasih'], ['collection','Koleksi stempel']
-  ];
-  let previousIndex = null;
-  let transition;
-  let navigation = 0;
-  async function route() {
-    if ($('#albumShell').hidden) return;
-    const request = ++navigation;
-    const hash = location.hash.slice(1);
-    const destination = hash === 'wishes' ? 'rsvp' : hash;
-    const index = Math.max(0, chapters.findIndex(([id])=>id===destination));
-    const [id,label] = chapters[index];
-    const leaf = document.getElementById(id);
-    transition?.cancel();
-    const animate = previousIndex !== null && previousIndex !== index && !reducedMotion.matches;
-    const direction = index > previousIndex ? 1 : -1;
-    const paper = $('.paper');
-    const flat = 'perspective(1400px) rotateY(0deg)';
-    if (animate) {
-      paper.style.transformOrigin = direction > 0 ? 'left center' : 'right center';
-      transition = paper.animate([
-        {transform:flat, opacity:1},
-        {transform:'perspective(1400px) rotateY(' + direction * -13 + 'deg)', opacity:0}
-      ], {duration:400, easing:'ease-in', fill:'forwards'});
-      try {await transition.finished;} catch {return;}
-      if (request !== navigation) return;
-      transition.cancel();
+  const sections = [...document.querySelectorAll('.leaf')];
+  for (const section of sections) section.hidden = false;
+  if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach(({target}, i) => {
+        watcher.unobserve(target);
+        target.classList.remove('unseen');
+        target.animate([
+          {opacity:0, transform:'translateY(22px)'},
+          {opacity:1, transform:'none'}
+        ], {duration:800, delay:i * 90, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'});
+      });
+    }, {rootMargin:'0px 0px -8% 0px'});
+    for (const section of sections.slice(1)) for (const block of section.children) {
+      block.classList.add('unseen');
+      watcher.observe(block);
     }
-    for (const section of document.querySelectorAll('.leaf')) section.hidden = section !== leaf;
-    if (animate && !reducedMotion.matches) {
-      transition = paper.animate([
-        {transform:'perspective(1400px) rotateY(' + direction * 15 + 'deg)', opacity:0},
-        {transform:flat, opacity:1}
-      ], {duration:600, easing:'cubic-bezier(.18,.52,.28,1)'});
-      // A sweep of gold light crosses the page, then its contents settle in one by one.
-      $('.page-shine i').animate([
-        {transform:'translateX(' + (direction > 0 ? '-120%' : '120%') + ') skewX(-18deg)', opacity:0},
-        {opacity:1, offset:.3},
-        {transform:'translateX(' + (direction > 0 ? '220%' : '-220%') + ') skewX(-18deg)', opacity:0}
-      ], {duration:1100, delay:120, easing:'cubic-bezier(.4,0,.2,1)'});
-      [...leaf.children].forEach((child, i) => child.animate([
-        {opacity:0, transform:'translateY(16px)', filter:'blur(4px)'},
-        {opacity:1, transform:'none', filter:'blur(0)'}
-      ], {duration:560, delay:160 + i * 75, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'}));
-    }
-    previousIndex = index;
-    document.body.dataset.page = id;
-    if (id==='top') award('letter');
-    $('#chapterName').textContent = label;
-    $('#folio').textContent = 'Lembar ' + (index+1) + ' / ' + chapters.length;
-    $('.paper').style.setProperty('--page-progress', ((index+1)/chapters.length*100) + '%');
-    $('.turn').hidden = index===0;
-    if (index>0) $('#prev').href = '#' + chapters[index-1][0];
-    const next = chapters[index+1];
-    $('#next').href = '#' + (next?.[0] || 'top');
-    $('#next').textContent = next ? 'Selanjutnya →' : 'Ke sampul ↺';
-    if ($('#preview').open) $('#preview').close();
-    if ($('#storyDialog').open) $('#storyDialog').close();
-    if ($('#pathAward').open) $('#pathAward').close();
-    const heading = leaf.querySelector('h1,h2');
-    heading.tabIndex = -1;
-    heading.focus({preventScroll:true});
-    window.scrollTo(0,0);
+  }
+  function enter() {
+    if (albumShell.hidden) return;
+    award('letter');
+    // Links such as #rsvp still open at their section.
+    if (location.hash.length > 1) goTo(location.hash.slice(1));
   }
   displayStamps();
-  $('#openInvitation').disabled = false;
-  $('#openInvitation').onclick = () => {location.hash='jalinan';};
-  window.addEventListener('hashchange',route);
-  window.addEventListener('album-enter',route);
-  route();
+  window.addEventListener('album-enter', enter);
+  enter();
+}
+function goTo(id) {
+  const section = {letter:'top', wishes:'rsvp'}[id] || id;
+  document.getElementById(section)?.scrollIntoView();
 }
 
 // Copy an account number; the button confirms for a moment.

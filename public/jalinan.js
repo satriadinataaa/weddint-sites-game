@@ -16,9 +16,6 @@
   let stride;
   let awardTimer;
   const awardDialog = $('#pathAward');
-  awardDialog.onclose = () => {
-    if (!$('#jalinan').hidden) $('#next').focus({preventScroll:true});
-  };
   const col = id => id % size;
   const row = id => Math.floor(id / size);
 
@@ -39,6 +36,7 @@
     });
     Array.from(cells.children).forEach((cell, id) => {
       cell.classList.toggle('used', path.includes(id));
+      cell.classList.toggle('head', id === head);
       cell.setAttribute('aria-pressed', String(path.includes(id)));
     });
     $('#undoPath').disabled = path.length === 1 || complete;
@@ -74,7 +72,7 @@
     if (id === finish) {
       award('jalinan');
       awardTimer = setTimeout(() => {
-        if (location.hash === '#jalinan' && !$('#jalinan').hidden && !awardDialog.open) {
+        if (!awardDialog.open) {
           awardDialog.showModal();
         }
       }, reducedMotion.matches ? 0 : 300);
@@ -109,8 +107,21 @@
     const cell = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cell]');
     if (cell && cells.contains(cell)) step(Number(cell.dataset.cell));
   }
+  // On touch screens only a drag that starts on Satria draws the path; a swipe anywhere
+  // else scrolls the page, and a tap takes one step.
+  let tapped = null;
+  board.onpointerup = event => {
+    if (tapped?.pointer === event.pointerId && document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-cell]') === tapped.cell) pointerStep(event);
+    tapped = null;
+  };
+  board.onpointercancel = () => { tapped = null; };
   board.onpointerdown = event => {
     if (activePointer !== null || event.button !== 0) return;
+    const cell = event.target.closest('[data-cell]');
+    if (event.pointerType === 'touch' && !cell?.classList.contains('head')) {
+      tapped = cell && {pointer:event.pointerId, cell};
+      return;
+    }
     activePointer = event.pointerId;
     board.setPointerCapture(activePointer);
     pointerStep(event);

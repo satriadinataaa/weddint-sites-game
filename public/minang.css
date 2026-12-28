@@ -161,8 +161,6 @@
   background:radial-gradient(ellipse at 100% 0%,#f1ddbd77,transparent 42%),
              linear-gradient(90deg,#e3d1b8,#fff9ee 5%,#fffaf1 87%,#f7efdd);
 }
-.page-meta { position:relative; padding-bottom:14px; }
-.page-meta::after { content:''; position:absolute; left:0; bottom:-1px; height:2px; width:var(--page-progress,0%); background:#a9773e; transition:width .6s; }
 .cover .dedication { color:#8a6348; }
 .cover h1 { font-size:clamp(44px,5.6vw,82px); line-height:1.01; font-weight:400; }
 .cover #coverDate { color:#765846; letter-spacing:.14em; }
@@ -173,7 +171,7 @@
 .path-board {
   position:relative; width:min(100%,360px); aspect-ratio:1; isolation:isolate;
   border:2px solid #b69a66; border-radius:12px; overflow:hidden;
-  background:#f8efde; box-shadow:0 4px 14px #6d48311c; touch-action:none; user-select:none;
+  background:#f8efde; box-shadow:0 4px 14px #6d48311c; touch-action:manipulation; user-select:none;
 }
 #pathCells { position:absolute; inset:0; display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(5,1fr); }
 #pathCells button {
@@ -209,7 +207,7 @@
   .path-board { max-width:330px; }
   .mast nav a { padding:4px 10px; }
 }
-@media(prefers-reduced-motion:reduce){ .pawn.groom,.page-meta::after { transition:none; } }
+@media(prefers-reduced-motion:reduce){ .pawn.groom { transition:none; } }
 
 .award-dialog {
   width:min(390px,90vw); padding:0; max-height:90dvh; overflow:auto;
@@ -264,9 +262,8 @@
   pointer-events:none; border-radius:inherit;
 }
 .paper .leaf :is(h1,h2),.paper .recipient strong { color:#fff3df; }
-.paper :is(.page-meta,.dedication,.signature,em,.feedback,output,dt,label),
+.paper :is(.dedication,.signature,em,.feedback,output,dt,label),
 .paper .cover #coverDate { color:#f1cf9f; }
-.paper .page-meta::after { background:#e3b16f; }
 .paper .recipient { background:linear-gradient(90deg,#d89e6a20,transparent); }
 .paper :is(input,textarea,select,.stamps button) { color:#4f1829; }
 .paper :is(.action,.primary) {
@@ -363,20 +360,9 @@
   .mast nav a { padding:4px 11px; font-size:11px; }
   #book { width:94%; margin:10px auto 12px; }
 
-  /* The illustrated plate is the hero on the cover only; inner pages give its space to content. */
   .plate { min-height:240px; }
-  /* Inner pages keep a compact banner of the same plate so the top never feels bare. */
-  body:not([data-page="top"]) .plate { min-height:150px; }
-  body:not([data-page="top"]) .plate-caption { display:none; }
-  body:not([data-page="top"]) .plate-frame .sun { left:31%; top:50%; transform:translate(-50%,-50%); width:52cqw; }
-  body:not([data-page="top"]) .plate-frame .palace { left:74%; width:50%; max-height:none; bottom:10%; }
-  body:not([data-page="top"]) .plate-frame .couple { left:75%; width:46%; height:72%; bottom:4%; }
-  body:not([data-page="top"]) .garden::before { width:20%; }
-  body:not([data-page="top"]) .garden::after { width:15%; }
-  body:not([data-page="top"]) .garden .butterfly { display:none; }
 
   .paper { padding:14px 16px 0; }
-  .page-meta { padding-bottom:10px; letter-spacing:.1em; }
   .leaf { padding:18px 0 16px; }
   .leaf h1,.leaf h2 { font-size:34px; margin-bottom:12px; }
   .leaf p { margin:0 0 12px; }
@@ -392,7 +378,6 @@
 
   .recipient { margin:14px 0 16px; padding:10px 14px; }
   .recipient strong { font-size:19px; }
-  #openInvitation { width:100%; }
 
   .path-board { width:100%; max-width:340px; margin:0 auto; }
   .path-actions { justify-content:center; margin-top:4px; }
@@ -403,13 +388,6 @@
   textarea { min-height:68px; }
   #rsvpForm .primary { width:100%; justify-self:stretch; }
 
-  /* Keep page turning within thumb reach. */
-  .turn {
-    position:sticky; bottom:0; z-index:5; margin:0 -16px; padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-    background:linear-gradient(#4d0f24f0,#450e24); border-top:1px solid #b7896780;
-    border-radius:0 0 11px 11px;
-  }
-  .turn .primary { padding:10px 18px; }
   .colophon { width:94%; padding-bottom:16px; }
 }
 
@@ -451,12 +429,6 @@
 .ambience.still .petal { display:none; }
 .ambience.still .bokeh { animation:none; }
 
-/* Gold light that sweeps across the paper on each page turn. */
-.page-shine { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit; z-index:3; }
-.page-shine i {
-  position:absolute; top:-10%; bottom:-10%; left:0; width:45%; opacity:0;
-  background:linear-gradient(90deg,transparent,#ffe2a62e 40%,#fff3d454 50%,#ffe2a62e 60%,transparent);
-}
 
 /* ---------- Music player ---------- */
 .music-toggle {
@@ -809,12 +781,6 @@
 #storyDialog .story-close:focus-visible { outline:2px solid #e7c788; outline-offset:2px; }
 #storyDialog #downloadPhoto { border-radius:999px; background:linear-gradient(115deg,#f7dfb6,#e6bd83); color:#471426; border-color:#efcb90; }
 
-/* Page-turn bar: gold ornament on its top edge. */
-.turn { position:relative; }
-.turn::before {
-  content:'✥'; position:absolute; left:50%; top:0; translate:-50% -55%;
-  padding:0 10px; color:#e7c788; font-size:13px; background:#4f1027; border-radius:50%;
-}
 .colophon { gap:12px; }
 
 @media (max-width:700px) {
@@ -824,7 +790,6 @@
   .stamps b { width:56px; }
   .closing-sign strong { font-size:26px; }
   .paper .recipient::after { font-size:22px; }
-  .turn::before { background:#4a0f24; }
 }
 .paper .cover h1 {
   background:linear-gradient(100deg,#fff4dc 20%,#f1c983 45%,#fff8e6 55%,#e8b56b 75%,#fff4dc) 0 0 / 220% 100%;
@@ -912,4 +877,180 @@
 @media (max-width:700px) {
   .gift-logo-img.bri { width:128px; }
   .gift-logo-img.raya { width:90px; }
+}
+
+/* ---------- One scrolling page ---------- */
+#pathCells .head { touch-action:none; cursor:grab; }
+.leaf { scroll-margin-top:12px; margin:0; }
+.leaf + .leaf { padding-top:clamp(52px,8vw,84px); }
+.leaf:not(:last-child) { padding-bottom:clamp(34px,5vw,56px); }
+.leaf + .leaf::before {
+  content:''; display:block; height:1px; margin:calc(clamp(52px,8vw,84px) * -1) 0 clamp(52px,8vw,84px);
+  background:linear-gradient(90deg,transparent,#e7c78877,transparent);
+}
+.leaf > .unseen { opacity:0; }
+.scroll-hint {
+  display:grid; justify-items:center; gap:8px; margin:26px auto 0 !important;
+  color:#f1cf9f; font:italic 16px var(--serif);
+}
+.scroll-hint i { width:11px; height:11px; border:solid #e7c788; border-width:0 1.5px 1.5px 0; rotate:45deg; }
+@media (prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth; }
+  .scroll-hint i { animation:scroll-nudge 1.8s ease-in-out infinite; }
+  @keyframes scroll-nudge { 0%,100% { translate:0 -3px; opacity:.5; } 50% { translate:0 5px; opacity:1; } }
+}
+@media (min-width:701px) {
+  /* The portrait stays beside the text while the page scrolls. */
+  #book { background:linear-gradient(90deg,#390b20,#5a1730 47%,#490e22 47%); }
+  .plate { position:sticky; top:20px; align-self:start; height:min(calc(100vh - 40px),780px); min-height:0; }
+}
+
+/* ---------- Gift accounts, tucked inside a closed envelope ---------- */
+#hadiah { text-align:center; }
+#hadiah > h2::after { margin-inline:auto; }
+#hadiah .gift-intro { margin-inline:auto; }
+.envelope { margin-top:22px; }
+.envelope summary {
+  display:inline-grid; justify-items:center; padding:14px 14px 8px; cursor:pointer; list-style:none;
+  border-radius:16px; -webkit-tap-highlight-color:transparent;
+}
+.envelope summary::-webkit-details-marker { display:none; }
+.env {
+  position:relative; display:block; width:min(280px,68vw); aspect-ratio:280/180; perspective:900px;
+  filter:drop-shadow(0 16px 20px #1d040dcc); transition:margin .6s,translate .3s;
+}
+.env::before { /* candlelight behind the envelope */
+  content:''; position:absolute; inset:-32% -8%; background:radial-gradient(closest-side,#f3c27a66,#f3c27a1f 55%,transparent);
+}
+.env-back { position:absolute; inset:0; border-radius:12px; background:linear-gradient(#7a1b35,#4d0f24); border:1px solid #c9964c; }
+.env-back::before { content:''; position:absolute; inset:0; border-radius:inherit; background:url('/assets/songket-emas.webp') center / 54px; opacity:.6; }
+.env-card {
+  position:absolute; inset:8% 7% 12%; padding-top:9%; border-radius:6px; text-align:center;
+  background:#fffaf0; border:1px solid #d9b271; box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b27188;
+  color:#7a1b35; font:italic 20px/1 var(--serif); transition:transform .7s .25s cubic-bezier(.2,.7,.2,1);
+}
+.env-front { position:absolute; inset:0; width:100%; height:100%; border-radius:12px; }
+.env-flap { position:absolute; left:0; top:0; width:100%; transform-origin:50% 0; transition:transform .6s cubic-bezier(.5,0,.2,1),opacity .15s .4s; filter:drop-shadow(0 3px 3px #7a4a1866); }
+.env-seal {
+  position:absolute; left:50%; top:60%; translate:-50% -50%; width:64px; aspect-ratio:1; display:grid; place-items:center;
+  border-radius:47% 53% 50% 50% / 52% 48% 53% 47%; transition:opacity .25s,scale .3s;
+  background:radial-gradient(circle at 34% 28%,#e0566f,#a51c3b 45%,#6d0f27);
+  box-shadow:0 4px 8px #3a0c1e88,inset 0 -3px 6px #4a081a,inset 0 2px 3px #ff9aac88;
+}
+.env-seal::before { content:''; position:absolute; inset:8px; border-radius:50%; border:1.5px solid #f3cd86; box-shadow:0 1px 1px #4a081a; }
+.env-seal b { font:italic 600 17px/1 var(--serif); color:#ffe2a6; text-shadow:0 1px 1px #4a081a; }
+.env-label { position:relative; margin-top:20px; color:#ffe6b3; font:italic 21px/1.2 var(--serif); }
+.env-hint {
+  position:relative; margin-top:9px; padding:7px 20px; border-radius:999px; font-size:12.5px; font-weight:600; color:#471426;
+  background:linear-gradient(115deg,#f7dfb6,#e6bd83 55%,#fbe9c4); box-shadow:0 3px 12px #1d040d77,inset 0 0 0 1px #fff3d0;
+}
+.env-hint::before { content:'Ketuk untuk membuka'; }
+.envelope[open] .env-hint::before { content:'Tutup amplop'; }
+.envelope summary:hover .env { translate:0 -5px; }
+.envelope[open] .env { margin-top:64px; }
+.envelope[open] .env-flap { transform:rotateX(178deg); opacity:0; }
+.envelope[open] .env-card { transform:translateY(-34%); }
+.envelope[open] .env-seal { opacity:0; scale:1.35; }
+@media (prefers-reduced-motion:no-preference) {
+  .envelope:not([open]) .env { animation:env-float 4s ease-in-out infinite; }
+  .envelope:not([open]) .env-seal { animation:env-pulse 2.6s ease-in-out infinite; }
+  @keyframes env-float { 50% { transform:translateY(-7px) rotate(-1.2deg); } }
+  @keyframes env-pulse { 0%,55%,100% { transform:none; } 70% { transform:scale(1.1) rotate(-4deg); } 82% { transform:scale(1.02) rotate(3deg); } }
+}
+@media (prefers-reduced-motion:reduce) { .env,.env * { transition:none !important; } }
+.envelope-note { margin:8px auto 16px !important; font:italic 14px/1.5 var(--serif); color:#f1cf9f; }
+.envelope .gift-cards { text-align:left; }
+@media (prefers-reduced-motion:no-preference) {
+  .envelope[open] > :not(summary) { animation:envelope-open .7s cubic-bezier(.2,.7,.3,1) backwards; }
+  @keyframes envelope-open { from { opacity:0; transform:translateY(-12px); } }
+}
+
+/* ---------- Gold songket paper with carved corners ---------- */
+.paper {
+  background:
+    radial-gradient(ellipse 70% 420px at 50% 0,#c9824a40,transparent),
+    linear-gradient(90deg,#2f0716cc,transparent 16% 84%,#2f0716cc),
+    linear-gradient(#5a132bd6,#4b0f25d6),
+    url('/assets/songket-emas.webp') center top / 96px 144px,
+    #4b0f25;
+  background-blend-mode:normal;
+  box-shadow:inset 0 0 0 1px #e7c788aa,inset 0 0 0 5px #4b0f25,inset 0 0 0 6px #e7c78866;
+}
+.paper::before { z-index:1; opacity:1; }
+/* Each section opens on a gold woven band and carries a carved corner on either side. */
+.leaf { position:relative; }
+.leaf + .leaf::before {
+  height:14px; margin-inline:calc(clamp(24px,4vw,65px) * -1 + 7px);
+  background:
+    linear-gradient(90deg,#4b0f25,transparent 22% 78%,#4b0f25),
+    linear-gradient(#e7c788,#e7c788) top / 100% 1px no-repeat,
+    linear-gradient(#e7c788,#e7c788) bottom / 100% 1px no-repeat,
+    url('/assets/songket-border.svg') center / 42px 14px repeat-x;
+}
+.leaf + .leaf::after {
+  content:''; position:absolute; z-index:-1; top:24px; height:clamp(92px,13vw,150px); pointer-events:none;
+  inset-inline:calc(clamp(24px,4vw,65px) * -1 + 12px); opacity:.85;
+  background:url('/assets/sudut-emas.webp') left top / auto 100% no-repeat,
+    url('/assets/sudut-emas-kanan.webp') right top / auto 100% no-repeat;
+}
+.paper { isolation:isolate; }
+.leaf > h2 { filter:drop-shadow(0 2px 5px #2a0612); text-align:center; }
+.leaf > h2::after { margin-inline:auto; }
+:is(#jalinan,#rsvp,#collection) > p { text-align:center; margin-inline:auto; }
+#jalinan .path-board { margin-inline:auto; }
+#jalinan .path-actions { justify-content:center; margin-top:10px; }
+@media (max-width:700px) {
+  .leaf + .leaf::before { margin-inline:-10px; }
+  .leaf + .leaf::after { inset-inline:-8px; top:20px; height:66px; }
+}
+
+/* ---------- Opening film: the carved gate ---------- */
+/* Sits above the scenery but below the petals (2), the text (3) and the buttons. */
+#gate { position:fixed; inset:0; z-index:1; overflow:hidden; background:radial-gradient(circle at 50% 45%,#6b1a35,#3a0c1e 70%); }
+#gate img { max-width:none; user-select:none; }
+.gate-wait {
+  position:absolute; left:50%; top:50%; translate:-50% -50%; color:#e7c788; font-size:34px;
+  animation:gate-wait 1.8s ease-in-out infinite;
+}
+#gate.ready { background:none; }
+#gate.ready .gate-wait { display:none; }
+#gate:not(.ready) > div,#gate:not(.ready) > .gate-veil { visibility:hidden; }
+@keyframes gate-wait { 0%,100% { opacity:.35; } 50% { opacity:1; } }
+.gate-view,.gate-veil { position:absolute; inset:0; }
+.gate-view { overflow:hidden; background:#bc7c66; }
+.gate-land { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 31%; will-change:transform; }
+.gate-palace { position:absolute; height:auto; transform-origin:50% 100%; will-change:transform; }
+.gate-bloom { position:absolute; left:-5%; bottom:-4%; width:clamp(180px,34vmax,460px); }
+.gate-bloom.right { left:auto; right:-5%; }
+/* A 3:2 drawing that always covers the screen, with the door in the middle. */
+.gate-stage {
+  position:absolute; left:50%; top:50%; width:max(100vw,150dvh); aspect-ratio:3/2;
+  margin-left:calc(max(100vw,150dvh) / -2); margin-top:calc(max(100vw,150dvh) / -3);
+  transform-origin:50% 60%; will-change:transform,opacity;
+}
+.gate-front { position:absolute; inset:0; width:100%; height:100%; }
+.gate-doorway,.gate-glow,.gate-seam { position:absolute; left:40.4%; top:30%; width:19.2%; height:60%; }
+.gate-doorway { perspective:max(62vw,93dvh); }
+.gate-leaf { position:absolute; left:0; top:0; width:50%; height:100%; transform-origin:0 50%; will-change:transform; }
+.gate-leaf.right { left:50%; transform-origin:100% 50%; }
+.gate-leaf img { display:block; width:100%; height:100%; }
+.gate-leaf.right img { transform:scaleX(-1); }
+.gate-leaf i { position:absolute; inset:0; background:#1c040d; opacity:0; }
+.gate-glow { background:radial-gradient(ellipse 75% 70% at 50% 55%,#fffaf0,#ffe6ae 45%,#f6b56c); opacity:0; }
+.gate-seam {
+  opacity:0; background:radial-gradient(ellipse 5% 50% at 50% 50%,#fff6d8,#ffd98299 45%,transparent),
+    radial-gradient(ellipse 34% 55% at 50% 50%,#ffcf7a66,transparent);
+}
+.gate-veil { background:#2a0815; }
+.film-control { z-index:4; }
+.skip-intro { top:max(68px,calc(env(safe-area-inset-top) + 68px)); }
+#welcome.opening .intro-copy { visibility:hidden; }
+/* If the script never runs, the gate still steps aside. */
+#welcome.opening:not(.live) #gate { animation:gate-aside .8s 10s forwards; }
+#welcome.opening:not(.live) .intro-copy { animation:copy-arrive 0s 10s forwards; }
+@keyframes gate-aside { to { opacity:0; visibility:hidden; } }
+@keyframes copy-arrive { to { visibility:visible; } }
+@media (prefers-reduced-motion:reduce) {
+  #welcome:not(.live) #gate { display:none; }
+  #welcome.opening:not(.live) .intro-copy { visibility:visible; }
 }

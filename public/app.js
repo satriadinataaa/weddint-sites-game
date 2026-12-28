@@ -48,6 +48,7 @@ async function init() {
   $('#portraitNames').textContent = settings.coupleNames;
   $('#portraitDate').textContent = dateLabel;
   $('#introNames').textContent = settings.coupleNames;
+  $('#sealInitials').textContent = settings.coupleNames.split('&').map(name => name.trim()[0] || '').join('&');
   $('#introDate').textContent = dateLabel;
   $('#guestName').textContent = $('#introGuest').textContent = guest?.displayName || 'Tamu Undangan';
   const part = options => new Intl.DateTimeFormat('id-ID', {...options, timeZone:'Asia/Jakarta'}).format(date);
