@@ -6,7 +6,7 @@
   const sky = document.createElement('div');
   sky.className = 'ambience';
   sky.setAttribute('aria-hidden', 'true');
-  const petals = innerWidth < 700 ? 12 : 20;
+  const petals = innerWidth < 700 ? 6 : 10;
   for (let i = 0; i < petals; i++) {
     const petal = document.createElement('i');
     petal.className = 'petal' + (i % 3 === 0 ? ' gold' : '');
@@ -30,20 +30,10 @@
   const shell = document.getElementById('albumShell');
   shell.prepend(sky);
 
-  // The opening page gets its own veil of petals and twinkling gold sparks.
-  const welcomeSky = sky.cloneNode(true);
-  welcomeSky.classList.add('intro-sky');
-  welcomeSky.querySelectorAll('.bokeh').forEach(b => b.remove());
-  for (let i = 0; i < 16; i++) {
-    const spark = document.createElement('b');
-    spark.className = 'spark';
-    spark.style.left = (Math.random() * 100).toFixed(1) + '%';
-    spark.style.top = (Math.random() * 70).toFixed(1) + '%';
-    spark.style.setProperty('--s', (6 + Math.random() * 10).toFixed(0) + 'px');
-    spark.style.animationDelay = (-Math.random() * 4).toFixed(1) + 's';
-    spark.style.animationDuration = (2.6 + Math.random() * 2.4).toFixed(1) + 's';
-    welcomeSky.append(spark);
-  }
+  // The opening page only gets the corner bloom; its scenery moves by itself (angin.js).
+  const welcomeSky = document.createElement('div');
+  welcomeSky.className = 'ambience intro-sky';
+  welcomeSky.setAttribute('aria-hidden', 'true');
   document.querySelector('#welcome .intro-layout').append(welcomeSky);
 
   /* ---------- Music player ---------- */
@@ -84,7 +74,7 @@
   let wanted = false;      // the guest's own choice, restored after tab switches
   // The couple's song: the first file found here is played, looping.
   const SONGS = [
-    {src:'/assets/beautiful-in-white.mp3', title:'Beautiful in White × Canon in D',
+    {src:'/assets/beautiful-in-white.m4a', original:'/assets/beautiful-in-white.mp3', title:'Beautiful in White × Canon in D',
       credit:'Shane Filan · Violin cover oleh Shirley Lee'},
     {src:'/assets/lagu-pernikahan.mp3', title:'Lagu pernikahan'}
   ];
@@ -121,7 +111,7 @@
     const start = audio.volume, t0 = performance.now();
     return new Promise(done => {
       (function tick(now) {
-        const k = Math.min(1, (now - t0) / ms);
+        const k = Math.min(1, Math.max(0, (now - t0) / ms)); // a frame can be stamped before t0
         audio.volume = start + (target - start) * k;
         k < 1 ? requestAnimationFrame(tick) : done();
       })(t0);
@@ -131,7 +121,16 @@
   async function play() {
     await source();
     try {
-      if (audio) { await audio.play(); fade(.55, 1800); }
+      if (audio) {
+        try { await audio.play(); }
+        catch (error) {
+          // A phone that cannot read the small file gets the original recording.
+          if (!audio.error || !song.original || audio.src.endsWith(song.original)) throw error;
+          audio.src = song.original;
+          await audio.play();
+        }
+        fade(.55, 1800);
+      }
       else synth.start();
       if (!playing) announce();
       playing = true;

@@ -22,6 +22,7 @@ function endIntro() {
   welcome.classList.remove('opening');
   if (document.activeElement === skipIntro) $('#enterAlbum').focus({preventScroll:true});
   skipIntro.hidden = true;
+  welcome.classList.remove('paused');
   updateFilmControl('Putar ulang');
 }
 // The carved gate opens and the camera glides through it to the rumah gadang, whose
@@ -33,6 +34,7 @@ async function playIntro() {
   gate.hidden = false;
   gate.classList.remove('ready');
   welcome.classList.add('opening', 'live');
+  welcome.classList.remove('paused');
   welcome.scrollTop = 0;
   skipIntro.hidden = false;
   updateFilmControl('Jeda');
@@ -87,7 +89,6 @@ async function playIntro() {
     add(leaf.querySelector('i'), [{opacity:0},{opacity:.7}], 1300, 2600, soft);
   });
   add(stage, walk, 1900, 2800, 'linear');
-  add('.gate-land', [{transform:'scale(1)'},{transform:'scale(1.12)'}], 1300, 5200, 'ease-out');
   add(palace, approach, 1900, 3300, 'linear');
   document.querySelectorAll('.gate-bloom').forEach((bloom, i) => {
     const flip = i ? 'scaleX(-1)' : 'scaleX(1)';
@@ -110,6 +111,7 @@ filmControl.onclick = () => {
   if (!active.length) return playIntro();
   const resume = active[0].playState === 'paused';
   active.forEach(animation => resume ? animation.play() : animation.pause());
+  welcome.classList.toggle('paused', !resume);
   updateFilmControl(resume ? 'Jeda' : 'Putar');
 };
 skipIntro.onclick = () => {
@@ -148,26 +150,9 @@ $('#enterAlbum').onclick = async () => {
   heading.focus({preventScroll:true});
   window.dispatchEvent(new Event('album-enter'));
 };
-// Every section sits on one page; each block settles in as it scrolls into view.
+// Every section sits on one page.
 function startAlbum() {
-  const sections = [...document.querySelectorAll('.leaf')];
-  for (const section of sections) section.hidden = false;
-  if (!reducedMotion.matches && 'IntersectionObserver' in window) {
-    const watcher = new IntersectionObserver(entries => {
-      entries.filter(entry => entry.isIntersecting).forEach(({target}, i) => {
-        watcher.unobserve(target);
-        target.classList.remove('unseen');
-        target.animate([
-          {opacity:0, transform:'translateY(22px)'},
-          {opacity:1, transform:'none'}
-        ], {duration:800, delay:i * 90, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards'});
-      });
-    }, {rootMargin:'0px 0px -8% 0px'});
-    for (const section of sections.slice(1)) for (const block of section.children) {
-      block.classList.add('unseen');
-      watcher.observe(block);
-    }
-  }
+  for (const section of document.querySelectorAll('.leaf')) section.hidden = false;
   function enter() {
     if (albumShell.hidden) return;
     // Links such as #rsvp still open at their section.
@@ -192,7 +177,7 @@ document.querySelectorAll('[data-copy-number]').forEach(button => {
       document.body.append(field); field.select(); document.execCommand('copy'); field.remove();
     }
     button.classList.add('copied');
-    label.textContent = 'Nomor tersalin ✓';
+    label.textContent = 'Sudah tersalin';
     clearTimeout(button.timer);
     button.timer = setTimeout(() => { button.classList.remove('copied'); label.textContent = 'Salin nomor rekening'; }, 2200);
   };
@@ -210,7 +195,7 @@ async function preparePhoto() {
   if (preparingPhoto || link.hasAttribute('href')) return;
   preparingPhoto = true;
   $('#retryPhoto').hidden = true;
-  $('#storyStatus').textContent = 'Menyiapkan foto…';
+  $('#storyStatus').textContent = 'Sebentar, sedang kami siapkan…';
   try {
     // Phones can reject img.decode(), and Safari may never settle it, so an image counts as
     // ready as soon as it loads. A failed load gets one retry and then resolves to null
@@ -244,13 +229,17 @@ async function preparePhoto() {
       tile.closePath();
       tile.stroke();
     }
-    const [flowers, butterfly, landscape, couple, palace] = await Promise.all([
-      artwork('dahlia-songket.png'), artwork('kupu-emas.png'),
-      artwork('taman-senja.jpg'), artwork('couple.png'), artwork('rumah-gadang-songket.webp')
+    const [flowers, butterfly, landscape, couple, palace, branches] = await Promise.all([
+      artwork('dahlia-songket.webp'), artwork('kupu-emas.webp'),
+      artwork('langit-senja.webp'), artwork('pengantin.webp'), artwork('rumah-gadang-songket.webp'), artwork('dahan.webp')
     ]);
     // The couple is the point of the photo; every other image is decoration.
     if (!couple) throw new Error('portrait unavailable');
     const portrait = couple;
+    await Promise.race([
+      Promise.all(["40px 'EB Garamond'", "italic 40px 'EB Garamond'", '40px Italianno'].map(font => document.fonts.load(font))).catch(() => {}),
+      new Promise(done => setTimeout(done, 3000))
+    ]);
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1920;
@@ -295,6 +284,7 @@ async function preparePhoto() {
     ctx.clip();
     if (landscape) ctx.drawImage(landscape, 138, 268, 804, 804 * landscape.naturalHeight / landscape.naturalWidth);
     else { ctx.fillStyle = '#c98a6a'; ctx.fillRect(138, 268, 804, 974); }
+    if (branches) ctx.drawImage(branches, 138, 268, 804, 804 * branches.naturalHeight / branches.naturalWidth);
     if (palace) {
       const palaceHeight = 900 * palace.naturalHeight / palace.naturalWidth;
       ctx.drawImage(palace, 90, 950 - palaceHeight, 900, palaceHeight);
@@ -323,21 +313,17 @@ async function preparePhoto() {
       ctx.font = font;
       ctx.fillText(value, 540, y, maxWidth);
     }
-    line('Kenangan Pernikahan', 'italic 54px Georgia, serif', 192, 620);
-    line($('#coupleNames').textContent, '92px Georgia, serif', 1400);
+    line('Sampai ketemu di hari kami', "italic 54px 'EB Garamond', Georgia, serif", 192, 620);
+    line($('#coupleNames').textContent, '132px Italianno, Georgia, serif', 1404);
     ctx.fillStyle = '#efd09d';
-    line($('#eventDate').textContent, '37px Georgia, serif', 1483);
+    line($('#eventDate').textContent, "37px 'EB Garamond', Georgia, serif", 1483);
     ctx.beginPath();
     ctx.moveTo(312, 1548);
-    ctx.lineTo(514, 1548);
-    ctx.moveTo(566, 1548);
     ctx.lineTo(768, 1548);
     ctx.stroke();
-    line('✧', '40px Georgia, serif', 1562);
-    line('Terima kasih,', 'italic 36px Georgia, serif', 1622);
+    line('untuk', "italic 36px 'EB Garamond', Georgia, serif", 1622);
     ctx.fillStyle = '#fff2de';
-    line($('#guestName').textContent, '51px Georgia, serif', 1686, 730);
-    line('♥', '40px Georgia, serif', 1772);
+    line($('#introGuest').textContent, "51px 'EB Garamond', Georgia, serif", 1686, 730);
     $('#rewardPhoto').src = link.href = canvas.toDataURL('image/jpeg', 0.94);
     $('#rewardPhoto').hidden = false;
     link.hidden = false;
@@ -345,7 +331,7 @@ async function preparePhoto() {
   } catch (error) {
     // The error name helps tell a device problem apart from a missing image.
     console.error('Story photo failed:', error);
-    $('#storyStatus').textContent = 'Foto belum berhasil dimuat. (' + (error?.name || 'Error') + ': ' + (error?.message || '') + ')';
+    $('#storyStatus').textContent = 'Maaf, gambarnya belum bisa dimuat. (' + (error?.name || 'Error') + ': ' + (error?.message || '') + ')';
     $('#retryPhoto').hidden = false;
   } finally {
     preparingPhoto = false;

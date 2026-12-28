@@ -42,24 +42,24 @@
     $('#undoPath').disabled = path.length === 1 || complete;
     const nextNumber = stops.findIndex(id => !path.includes(id)) + 1;
     $('#pathStatus').textContent = message || (complete
-      ? 'Satria bertemu Annisa!'
-      : path.length + '/25 petak · Tujuan berikutnya: angka ' + nextNumber);
+      ? 'Satria sudah sampai di tempat Annisa!'
+      : 'Berikutnya angka ' + nextNumber + '. Sudah ' + path.length + ' dari 25 petak.');
   }
 
   function step(id) {
     const head = path.at(-1);
     if (head === finish || id === head || id < 0 || id >= size * size) return;
     if (Math.abs(row(id) - row(head)) + Math.abs(col(id) - col(head)) !== 1) {
-      render('Pilih petak di atas, bawah, kiri, atau kanan Satria.');
+      render('Satria cuma bisa melangkah ke petak di sebelahnya.');
       return;
     }
     if (id === path.at(-2)) path.pop();
     else {
-      if (path.includes(id)) return render('Jalur ini sudah dilalui. Mundur satu langkah untuk mengubahnya.');
+      if (path.includes(id)) return render('Petak itu sudah dilewati. Mundur dulu kalau mau ganti jalan.');
       if (stops.includes(id) && id !== stops.find(stop => !path.includes(stop))) {
-        return render('Lewati angka yang lebih kecil terlebih dahulu.');
+        return render('Angkanya harus berurutan, ya.');
       }
-      if (id === finish && path.length !== 24) return render('Isi semua petak sebelum bertemu Annisa di angka 6.');
+      if (id === finish && path.length !== 24) return render('Masih ada petak yang belum dilewati.');
       path.push(id);
     }
     render();

@@ -99,7 +99,7 @@ function api(store, method, url, input) {
       wish = { id: id('wish'), guestId: guest.id, name: guest.displayName, message, status: 'pending', createdAt: record.updatedAt };
       store.guestbook.push(wish);
     }
-    return result(200, { ok: true, rsvp: record, message: message ? 'Konfirmasi tersimpan. Ucapan Anda menunggu moderasi.' : 'Konfirmasi kehadiran Anda tersimpan.' }, { rsvps: record, guestbook: wish });
+    return result(200, { ok: true, rsvp: record, message: message ? 'Sudah kami catat, terima kasih! Pesannya kami baca dulu sebelum tampil di sini.' : 'Sudah kami catat. Terima kasih sudah mengabari!' }, { rsvps: record, guestbook: wish });
   }
   if (pathname === '/api/guestbook' && method === 'POST') {
     const guest = store.guests.find(g => g.token === input.token && g.active); const name = String(input.name || guest?.displayName || '').trim(); const message = String(input.message || '').trim();
@@ -178,7 +178,7 @@ async function handler(req, res) {
   }
 }
 
-function serve(res, file) { const safe = path.normalize(file).replace(/^([.][.][\\/])+/, ''); const filePath = path.join(PUBLIC, safe); if (!filePath.startsWith(PUBLIC) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return json(res, 404, { error: 'Not found' }); const ext = path.extname(filePath); const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' }; res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' }); fs.createReadStream(filePath).pipe(res); }
+function serve(res, file) { const safe = path.normalize(file).replace(/^([.][.][\\/])+/, ''); const filePath = path.join(PUBLIC, safe); if (!filePath.startsWith(PUBLIC) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return json(res, 404, { error: 'Not found' }); const ext = path.extname(filePath); const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.webp': 'image/webp' }; res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' }); fs.createReadStream(filePath).pipe(res); }
 module.exports = handler;
 if (require.main === module) {
   http.createServer(handler).listen(PORT, () => console.log('Wedding Journey running at http://localhost:' + PORT));
