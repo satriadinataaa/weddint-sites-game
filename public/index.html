@@ -15,7 +15,7 @@
   <main id="welcome" class="opening" aria-label="Pembuka undangan pernikahan">
     <div class="intro-layout">
       <div class="intro-arch" aria-hidden="true">
-        <img class="intro-palace" src="/assets/rumah-gadang.png" alt="">
+        <img class="intro-palace" src="/assets/rumah-gadang-songket.webp" alt="">
         <img class="intro-couple" src="/assets/couple.png" alt="">
       </div>
       <div class="intro-copy">
@@ -25,14 +25,14 @@
         <div class="intro-divider" aria-hidden="true"><span>✥</span></div>
         <p id="introDate"></p>
         <p class="intro-guest">Kepada Yth. Bapak/Ibu/Saudara/i<strong id="introGuest">Tamu Undangan</strong></p>
-        <button class="primary" id="enterAlbum">Masuk ke album <span aria-hidden="true">→</span></button>
+        <button class="primary" id="enterAlbum">Buka undangan <span aria-hidden="true">→</span></button>
       </div>
     </div>
     <div id="gate" aria-hidden="true">
       <span class="gate-wait">✥</span>
       <div class="gate-view">
         <img class="gate-land" src="/assets/taman-senja.jpg" alt="">
-        <img class="gate-palace" src="/assets/rumah-gadang.png" alt="">
+        <img class="gate-palace" src="/assets/rumah-gadang-songket.webp" alt="">
         <img class="gate-bloom" src="/assets/dahlia-songket.png" alt="">
         <img class="gate-bloom right" src="/assets/dahlia-songket.png" alt="">
       </div>
@@ -43,6 +43,7 @@
           <div class="gate-leaf right"><img src="/assets/daun-pintu.webp" alt=""><i></i></div>
         </div>
         <i class="gate-seam"></i>
+        <div class="gate-lock"><span class="env-seal"><b class="seal-initials">A&amp;S</b></span></div>
         <img class="gate-front" src="/assets/gerbang.webp" alt="" fetchpriority="high">
       </div>
       <i class="gate-veil"></i>
@@ -53,7 +54,7 @@
   <div id="albumShell" hidden>
   <div class="page-edge edge-left" aria-hidden="true"><i class="butterfly"></i><i class="butterfly"></i></div>
   <div class="page-edge edge-right" aria-hidden="true"><i class="butterfly"></i><i class="butterfly"></i></div>
-  <header class="mast"><a class="brand" href="#top"><img src="/assets/minang-roof.svg" alt=""> Album Pernikahan</a><nav aria-label="Akses langsung"><a href="#details">Acara</a><a href="#rsvp">RSVP</a></nav></header>
+  <header class="mast"><a class="brand" href="#top"><img src="/assets/minang-roof.svg" alt=""> <span id="brandNames">Annisa &amp; Satria</span></a><nav aria-label="Akses langsung"><a href="#details">Acara</a><a href="#rsvp">RSVP</a></nav></header>
   <main id="book">
     <aside class="plate" aria-label="Ilustrasi pengantin Minang">
       <div class="plate-frame">
@@ -65,7 +66,7 @@
             <span id="portraitDate"></span>
           </div>
         </div>
-        <img class="palace" src="/assets/rumah-gadang.png" alt="Istano Basa Pagaruyung">
+        <img class="palace" src="/assets/rumah-gadang-songket.webp" alt="Istano Basa Pagaruyung">
         <img class="couple" src="/assets/couple.png" alt="Ilustrasi mempelai dalam busana adat Minang">
         <div class="woven"></div>
       </div>
@@ -135,7 +136,7 @@
               <span class="env-card">Terima kasih</span>
               <svg class="env-front" viewBox="0 0 280 180"><path d="M0 12L128 104Q140 112 152 104L280 12V168Q280 180 268 180H12Q0 180 0 168Z" fill="url(#envPaper)"/><path d="M4 177L118 97M276 177L162 97" stroke="#b9853f" stroke-opacity=".55" fill="none"/><path d="M0 12L128 104Q140 112 152 104L280 12" fill="none" stroke="#c9964c" stroke-width="2"/><rect x="8" y="8" width="264" height="164" rx="6" fill="none" stroke="#c9964c" stroke-opacity=".6" stroke-dasharray="1 5" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="envPaper" x2="1" y2="1"><stop stop-color="#fff6e0"/><stop offset=".55" stop-color="#f3dcae"/><stop offset="1" stop-color="#dcb273"/></linearGradient></defs></svg>
               <svg class="env-flap" viewBox="0 0 280 122"><path d="M12 0H268Q280 0 276 8L154 114Q140 126 126 114L4 8Q0 0 12 0Z" fill="url(#envFlap)" stroke="#c9964c" stroke-width="2"/><path d="M26 9H254L147 102Q140 108 133 102Z" fill="none" stroke="#b98a45" stroke-opacity=".7"/><defs><linearGradient id="envFlap" x2="0" y2="1"><stop stop-color="#f0d5a0"/><stop offset="1" stop-color="#fff3d6"/></linearGradient></defs></svg>
-              <span class="env-seal"><b id="sealInitials">A&amp;S</b></span>
+              <span class="env-seal"><b class="seal-initials">A&amp;S</b></span>
             </span>
             <span class="env-label">Amplop digital</span>
             <span class="env-hint" aria-hidden="true"></span>
@@ -175,8 +176,7 @@
       </section>
       <section id="collection" class="leaf" hidden>
         <h2>Kenang-<em>kenangan.</em></h2>
-        <p>Terima kasih telah membuka undangan kami. Stempel yang Anda kumpulkan tersimpan di perangkat ini.</p>
-        <div id="stamps" class="stamps"></div>
+        <p>Terima kasih telah membuka undangan kami. Kami siapkan foto Story atas nama Anda sebagai kenang-kenangan.</p>
         <button id="openStory" class="primary" aria-haspopup="dialog" aria-controls="storyDialog">
           <span class="story-thumb" aria-hidden="true"></span>
           <span class="story-invite"><small>Kenang-kenangan untuk Anda</small><strong>Buka foto Story Anda</strong></span>
@@ -189,7 +189,7 @@
       </section>
     </div>
   </main>
-  <footer class="colophon"><span id="stampCount" aria-live="polite"></span><a href="#collection">Lihat stempel ↗</a></footer>
+  <footer class="colophon"><a href="#top">Kembali ke atas ↑</a></footer>
   <dialog id="preview"><button id="closePhoto" aria-label="Tutup foto">×</button><img alt=""><p></p></dialog>
   <dialog id="storyDialog" aria-labelledby="storyTitle">
     <div class="story-heading"><h2 id="storyTitle">Foto Story Anda</h2><form method="dialog"><button class="story-close" aria-label="Tutup foto Story" autofocus>×</button></form></div>
@@ -205,8 +205,8 @@
     </div>
     <div class="reunion-message">
       <h2 id="pathAwardTitle">Selamat!</h2>
-      <p id="pathAwardNote">Anda berhasil mempertemukan Satria dan Annisa. Stempel <strong>Jalinan Hati</strong> kini ada di koleksi Anda.</p>
-      <form method="dialog"><button class="primary" autofocus>Kembali ke album</button></form>
+      <p id="pathAwardNote">Anda berhasil mempertemukan Satria dan Annisa. Semoga langkah kami pun selalu dipertemukan dalam kebaikan.</p>
+      <form method="dialog"><button class="primary" autofocus>Kembali ke undangan</button></form>
     </div>
   </dialog>
   </div>

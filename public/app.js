@@ -7,13 +7,13 @@ function element(tag, text) {
   return node;
 }
 
-function setupForm(form, endpoint, stamp) {
+function setupForm(form, endpoint) {
   form.onsubmit = async event => {
     event.preventDefault();
     const button = form.querySelector('button');
     const output = form.querySelector('output');
     const payload = Object.fromEntries(new FormData(form));
-    if (stamp === 'rsvp') payload.pax = payload.status === 'attending' ? Number(payload.pax) : 0;
+    payload.pax = payload.status === 'attending' ? Number(payload.pax) : 0;
     button.disabled = true;
     output.textContent = 'Mengirim…';
     try {
@@ -24,7 +24,6 @@ function setupForm(form, endpoint, stamp) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Coba kirim kembali.');
       output.textContent = result.message || 'Terima kasih, konfirmasi Anda tersimpan.';
-      award(stamp);
       form.elements.message.value = '';
     } catch (error) {
       output.textContent = error.message || 'Periksa koneksi lalu coba lagi.';
@@ -43,12 +42,14 @@ async function init() {
     weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Jakarta'
   }).format(date);
   $('#coupleNames').textContent = $('#closingNames').textContent = settings.coupleNames;
-  document.title = settings.coupleNames + ' · Album Pernikahan';
+  $('#brandNames').textContent = settings.coupleNames;
+  document.title = 'Undangan Pernikahan · ' + settings.coupleNames;
   $('#coverDate').textContent = $('#eventDate').textContent = dateLabel;
   $('#portraitNames').textContent = settings.coupleNames;
   $('#portraitDate').textContent = dateLabel;
   $('#introNames').textContent = settings.coupleNames;
-  $('#sealInitials').textContent = settings.coupleNames.split('&').map(name => name.trim()[0] || '').join('&');
+  const initials = settings.coupleNames.split('&').map(name => name.trim()[0] || '').join('&');
+  for (const seal of document.querySelectorAll('.seal-initials')) seal.textContent = initials;
   $('#introDate').textContent = dateLabel;
   $('#guestName').textContent = $('#introGuest').textContent = guest?.displayName || 'Tamu Undangan';
   const part = options => new Intl.DateTimeFormat('id-ID', {...options, timeZone:'Asia/Jakarta'}).format(date);
@@ -81,7 +82,7 @@ async function init() {
   const form = $('#rsvpForm');
   for (let pax=1; pax <= (guest?.maxPax || 1); pax++) form.elements.pax.add(new Option(pax + ' orang', pax));
   form.elements.status.onchange = () => {form.elements.pax.disabled = form.elements.status.value !== 'attending';};
-  setupForm(form, '/api/rsvp', 'rsvp');
+  setupForm(form, '/api/rsvp');
   for (const wish of guestbook) {
     const quote = element('blockquote',wish.message);
     quote.append(element('cite',wish.name));

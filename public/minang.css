@@ -4,7 +4,7 @@
 #book{width:min(1150px,92%);margin:38px auto 18px;display:grid;grid-template-columns:47% 53%;box-shadow:0 12px 40px #51302016,0 3px 0 #dacdb7,0 6px 0 #eee2cd,0 8px 0 #d2c3ad}
 .plate{position:relative;min-height:570px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#9e5051,#682e39 59%,#46222c);border-left:13px solid #4b2330}.plate:before{content:'';position:absolute;inset:0;background:url('/assets/songket-weave.svg') center/78px;opacity:.16}.plate-frame{position:absolute;inset:20px;border:1px solid #dab87999;overflow:hidden}.plate-frame:before{content:'';position:absolute;inset:6px;border:1px solid #d2a76d55}.plate-caption{position:absolute;top:8%;left:0;right:0;text-align:center;letter-spacing:.26em;color:#f1d7a3;font-size:10px}.sun{position:absolute;top:22%;left:18%;width:64%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#e3bf7c88,#bf875033);border:1px solid #e3bd7c}.palace,.couple{position:absolute;left:50%;transform:translateX(-50%);object-fit:contain}.palace{width:109%;bottom:25%}.couple{width:88%;height:42%;bottom:7%;filter:drop-shadow(0 8px 5px #36161e55)}.woven{position:absolute;bottom:0;width:100%;height:30px;background:url('/assets/songket-border.svg') center/90px 30px,#552730}
 .paper{background:linear-gradient(90deg,#e9dcca,var(--paper) 4%,#fffaf1 90%,#faf1e1);padding:35px clamp(24px,4vw,65px);display:flex;flex-direction:column;min-width:0}.page-meta,.colophon{color:#795d4e}.page-meta{display:flex;justify-content:space-between;align-items:center;letter-spacing:.15em;text-transform:uppercase;font-size:10px;border-bottom:1px solid var(--line);padding-bottom:14px}.leaf{margin:auto 0;padding:30px 0;animation:unfold .34s ease-out;overflow-wrap:anywhere}.leaf h1,.leaf h2{font:normal clamp(40px,4.4vw,70px)/1.08 var(--serif);letter-spacing:-.055em;color:var(--wine);margin:0 0 18px}.leaf em,.signature{color:#986e3b}.leaf p{max-width:46ch}.leaf .dedication,.signature{font:italic 18px/1.5 var(--serif)}.cover h1{max-width:10ch}.cover #coverDate{font-size:13px;letter-spacing:.12em;text-transform:uppercase}.recipient{margin:30px 0 20px;border-left:2px solid #bc944d;padding-left:15px;font-size:12px}.recipient strong{display:block;font:21px var(--serif);margin-top:5px}.primary,.action{display:inline-flex;align-items:center;justify-content:center;gap:20px;background:var(--wine);color:#fff5dc;border:1px solid var(--wine);padding:12px 19px;border-radius:3px;font-weight:600;font-size:13px;cursor:pointer}.primary:hover,.action:hover{background:#753440;text-decoration:none}.primary:disabled{opacity:.6}.turn{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}.colophon{width:min(1150px,92%);padding:5px 0 24px}
-.tiles,.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{min-height:70px;border:2px solid #b48a55;border-radius:5px;background:linear-gradient(#642d3ada,#642d3ada),url('/assets/songket-weave.svg') center/54px;color:#f7e2ae;font-size:28px}.tiles button:disabled{opacity:1;cursor:default}.tiles .revealed{background:#f3e5ca;color:var(--wine)}.tiles .matched{background:#e5d8b8;color:#5b5731}.quiet,.filters button{border:1px solid var(--line);padding:7px 12px;background:transparent;border-radius:3px;font-size:12px}.feedback,output{display:block;font-size:13px;color:#724935}.stamps button{background:#f6eede;border:1px dashed #b39978;border-radius:7px;min-height:85px;font-size:12px}.stamps button.earned{background:#f4e1b6;border:2px double #95672e}.stamps b{display:block;font:25px var(--serif)}.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters [aria-pressed=true]{background:var(--wine);color:white}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.photos button{padding:0;overflow:hidden;border:0;background:#e8dac6;aspect-ratio:1}.photos img{width:100%;height:100%;object-fit:cover}dialog{width:min(680px,90vw);padding:14px;border:0;background:var(--paper);text-align:center}dialog::backdrop{background:#30121dce}dialog img{max-height:65vh;max-width:100%}dialog button{display:block;margin-left:auto;background:transparent;border:0;font-size:25px}dl{border-block:1px solid var(--line);padding:12px 0}dt,label{font-size:12px;color:#795d4e}dd{margin:0 0 9px}form,label{display:grid;gap:5px}form{gap:12px}input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);background:#fffaf3;border-radius:3px}textarea{min-height:75px}form button{justify-self:start}#published blockquote{border-left:2px solid var(--line);padding-left:12px;margin:16px 0;font:16px var(--serif)}#published cite{display:block;font:12px system-ui;margin-top:5px}@keyframes unfold{from{opacity:.3;transform:translateX(7px)}to{opacity:1;transform:none}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{min-height:70px;border:2px solid #b48a55;border-radius:5px;background:linear-gradient(#642d3ada,#642d3ada),url('/assets/songket-weave.svg') center/54px;color:#f7e2ae;font-size:28px}.tiles button:disabled{opacity:1;cursor:default}.tiles .revealed{background:#f3e5ca;color:var(--wine)}.tiles .matched{background:#e5d8b8;color:#5b5731}.quiet,.filters button{border:1px solid var(--line);padding:7px 12px;background:transparent;border-radius:3px;font-size:12px}.feedback,output{display:block;font-size:13px;color:#724935}.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.filters [aria-pressed=true]{background:var(--wine);color:white}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.photos button{padding:0;overflow:hidden;border:0;background:#e8dac6;aspect-ratio:1}.photos img{width:100%;height:100%;object-fit:cover}dialog{width:min(680px,90vw);padding:14px;border:0;background:var(--paper);text-align:center}dialog::backdrop{background:#30121dce}dialog img{max-height:65vh;max-width:100%}dialog button{display:block;margin-left:auto;background:transparent;border:0;font-size:25px}dl{border-block:1px solid var(--line);padding:12px 0}dt,label{font-size:12px;color:#795d4e}dd{margin:0 0 9px}form,label{display:grid;gap:5px}form{gap:12px}input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);background:#fffaf3;border-radius:3px}textarea{min-height:75px}form button{justify-self:start}#published blockquote{border-left:2px solid var(--line);padding-left:12px;margin:16px 0;font:16px var(--serif)}#published cite{display:block;font:12px system-ui;margin-top:5px}@keyframes unfold{from{opacity:.3;transform:translateX(7px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.mast{height:58px}.brand{font-size:18px;gap:5px}.mast nav{gap:14px}.brand img{width:34px}#book{grid-template-columns:1fr;margin-top:16px}
 .plate { min-height:220px; border-left-width:6px; }
 .plate-frame { inset:8px; }
@@ -265,7 +265,7 @@
 .paper :is(.dedication,.signature,em,.feedback,output,dt,label),
 .paper .cover #coverDate { color:#f1cf9f; }
 .paper .recipient { background:linear-gradient(90deg,#d89e6a20,transparent); }
-.paper :is(input,textarea,select,.stamps button) { color:#4f1829; }
+.paper :is(input,textarea,select) { color:#4f1829; }
 .paper :is(.action,.primary) {
   border:1px solid #efcb90; color:#471426;
   background:linear-gradient(115deg,#f7dfb6,#e6bd83);
@@ -732,25 +732,6 @@
 }
 #published cite { color:#f1cf9f; font:600 12px system-ui,sans-serif; letter-spacing:.06em; margin-top:8px; }
 
-/* Collection: stamps become wax seals. */
-.stamps { gap:14px; margin:20px 0 6px; }
-.paper .stamps button {
-  display:grid; justify-items:center; gap:8px; min-height:0; padding:6px 2px;
-  border:0; background:none; color:#f6dcc0; font-size:12px; cursor:pointer;
-}
-.stamps b {
-  display:grid; place-items:center; width:64px; aspect-ratio:1; border-radius:50%;
-  font:24px var(--serif); color:#e7c78888; border:1.5px dashed #e7c78877;
-  transition:transform .3s;
-}
-.stamps button.earned { color:#fff3df; }
-.stamps button.earned b {
-  border:0; color:#ffe6b3; rotate:-8deg;
-  background:radial-gradient(circle at 35% 30%,#c0405f,#8a1f3d 55%,#5c0f26);
-  box-shadow:0 0 0 4px #8a1f3d,0 0 0 5px #e7c788aa,0 6px 14px #1d040d88,inset 0 -4px 8px #3f0b1f88,inset 0 3px 6px #ffffff33;
-  text-shadow:0 1px 0 #3f0b1f;
-}
-.stamps button:hover b { transform:scale(1.06); }
 .closing { margin-top:26px; padding-top:18px; text-align:center; border-top:1px solid #e7c78844; }
 .closing .dedication { margin:0 auto 14px !important; }
 .closing-sign { margin:0 auto !important; color:#f6dcc0; font-size:13px; }
@@ -781,13 +762,12 @@
 #storyDialog .story-close:focus-visible { outline:2px solid #e7c788; outline-offset:2px; }
 #storyDialog #downloadPhoto { border-radius:999px; background:linear-gradient(115deg,#f7dfb6,#e6bd83); color:#471426; border-color:#efcb90; }
 
-.colophon { gap:12px; }
+.colophon { justify-content:center; }
 
 @media (max-width:700px) {
   .leaf > h2::after { width:120px; margin-top:8px; }
   .rsvp-card { padding:18px 14px 16px; }
   .rsvp-intro { font-size:15px; }
-  .stamps b { width:56px; }
   .closing-sign strong { font-size:26px; }
   .paper .recipient::after { font-size:22px; }
 }
@@ -798,11 +778,6 @@
 }
 @media (prefers-reduced-motion:no-preference) { .paper .cover h1 { animation:gilt 7s ease-in-out infinite; } }
 
-/* Stamp icons: drawn in gold line; faint until the stamp is earned. */
-.stamps b svg { width:52%; height:52%; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-.stamps button:not(.earned) b { color:#e7c78866; }
-.stamps button.earned b svg { filter:drop-shadow(0 1px 0 #3f0b1f); }
-.stamps button.earned[class] b { color:#ffe6b3; }
 
 /* ---------- Tanda kasih: wedding gift cards ---------- */
 .gift-intro { color:#f6dcc0; font:italic 16px/1.6 var(--serif); }
@@ -1041,6 +1016,10 @@
   opacity:0; background:radial-gradient(ellipse 5% 50% at 50% 50%,#fff6d8,#ffd98299 45%,transparent),
     radial-gradient(ellipse 34% 55% at 50% 50%,#ffcf7a66,transparent);
 }
+.gate-lock { position:absolute; left:47.4%; top:55%; width:5.2%; aspect-ratio:1; container-type:inline-size; }
+.gate-lock .env-seal { width:100cqw; top:50%; }
+.gate-lock .env-seal::before { inset:12%; }
+.gate-lock .env-seal b { font-size:27cqw; }
 .gate-veil { background:#2a0815; }
 .film-control { z-index:4; }
 .skip-intro { top:max(68px,calc(env(safe-area-inset-top) + 68px)); }

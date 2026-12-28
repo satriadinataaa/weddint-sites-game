@@ -42,7 +42,7 @@
     $('#undoPath').disabled = path.length === 1 || complete;
     const nextNumber = stops.findIndex(id => !path.includes(id)) + 1;
     $('#pathStatus').textContent = message || (complete
-      ? 'Satria bertemu Annisa! Stempel Jalinan Hati sudah terkumpul.'
+      ? 'Satria bertemu Annisa!'
       : path.length + '/25 petak · Tujuan berikutnya: angka ' + nextNumber);
   }
 
@@ -70,7 +70,6 @@
       ], {duration:260, easing:'ease-in-out'});
     }
     if (id === finish) {
-      award('jalinan');
       awardTimer = setTimeout(() => {
         if (!awardDialog.open) {
           awardDialog.showModal();

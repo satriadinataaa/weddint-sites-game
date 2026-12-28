@@ -1,8 +1,4 @@
-﻿const stampTypes = [
-  ['letter','Surat terbuka','✉'], ['jalinan','Jalinan hati','♥'], ['rsvp','Kabar tamu','✓']
-];
-const storageKey = 'album-minang-v1:' + token;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+﻿const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const welcome = $('#welcome');
 const albumShell = $('#albumShell');
 const filmControl = $('#filmControl');
@@ -81,6 +77,11 @@ async function playIntro() {
   add('.gate-veil', [{opacity:1},{opacity:0}], 0, 1000, 'ease-out');
   add('.gate-seam', [{opacity:0},{opacity:1, offset:.6},{opacity:0}], 600, 1500);
   add('.gate-glow', [{opacity:0},{opacity:1, offset:.2},{opacity:.85, offset:.45},{opacity:0}], 700, 3500);
+  // The wax seal presses in, gives way, and the doors part.
+  add('.gate-lock', [
+    {transform:'scale(1)', opacity:1}, {transform:'scale(.93)', opacity:1, offset:.45},
+    {transform:'scale(1.06)', opacity:1, offset:.65}, {transform:'scale(1.4)', opacity:0}
+  ], 750, 900);
   document.querySelectorAll('.gate-leaf').forEach((leaf, i) => {
     add(leaf, [{transform:'rotateY(0deg)'},{transform:'rotateY(' + (i ? -98 : 98) + 'deg)'}], 1300, 2600, soft);
     add(leaf.querySelector('i'), [{opacity:0},{opacity:.7}], 1300, 2600, soft);
@@ -147,53 +148,6 @@ $('#enterAlbum').onclick = async () => {
   heading.focus({preventScroll:true});
   window.dispatchEvent(new Event('album-enter'));
 };
-let memory = {stamps:[], stories:[]};
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (Array.isArray(saved?.stamps) && Array.isArray(saved.stories)) memory = saved;
-} catch {}
-function save() {
-  try {localStorage.setItem(storageKey, JSON.stringify(memory));} catch {}
-}
-function award(stamp) {
-  if (memory.stamps.includes(stamp)) return;
-  memory.stamps.push(stamp);
-  save();
-  displayStamps();
-}
-let availableStamps = stampTypes;
-// Drawn icons, so every phone shows them (some fonts lack ✉ and ✓).
-const stampIcons = {
-  letter:'<path d="M5 9h22v15H5z"/><path d="M5 9l11 9 11-9"/>',
-  jalinan:'<path d="M16 26s-10-6.2-10-13a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 26 13c0 6.8-10 13-10 13z"/>',
-  rsvp:'<circle cx="16" cy="16" r="11"/><path d="M10.5 16.5l3.8 3.8 7.4-8"/>'
-};
-function stampIcon(id) {
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '0 0 32 32');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = stampIcons[id] || '<circle cx="16" cy="16" r="9"/>';
-  return icon;
-}
-function displayStamps() {
-  const shelf = $('#stamps');
-  shelf.replaceChildren();
-  let count = 0;
-  for (const [id, label, symbol] of availableStamps) {
-    const earned = memory.stamps.includes(id);
-    if (earned) count++;
-    const button = element('button', '');
-    button.classList.toggle('earned', earned);
-    const seal = element('b', '');
-    seal.append(stampIcon(id));
-    button.append(seal, label);
-    button.setAttribute('aria-label', label + (earned ? ', terkumpul' : ', buka bagiannya untuk mengumpulkan'));
-    button.onclick = () => goTo(id);
-    shelf.append(button);
-  }
-  $('#stampCount').textContent = count + ' dari ' + availableStamps.length + ' stempel terkumpul';
-}
-
 // Every section sits on one page; each block settles in as it scrolls into view.
 function startAlbum() {
   const sections = [...document.querySelectorAll('.leaf')];
@@ -216,16 +170,14 @@ function startAlbum() {
   }
   function enter() {
     if (albumShell.hidden) return;
-    award('letter');
     // Links such as #rsvp still open at their section.
     if (location.hash.length > 1) goTo(location.hash.slice(1));
   }
-  displayStamps();
   window.addEventListener('album-enter', enter);
   enter();
 }
 function goTo(id) {
-  const section = {letter:'top', wishes:'rsvp'}[id] || id;
+  const section = {wishes:'rsvp'}[id] || id;
   document.getElementById(section)?.scrollIntoView();
 }
 
@@ -294,7 +246,7 @@ async function preparePhoto() {
     }
     const [flowers, butterfly, landscape, couple, palace] = await Promise.all([
       artwork('dahlia-songket.png'), artwork('kupu-emas.png'),
-      artwork('taman-senja.jpg'), artwork('couple.png'), artwork('rumah-gadang.png')
+      artwork('taman-senja.jpg'), artwork('couple.png'), artwork('rumah-gadang-songket.webp')
     ]);
     // The couple is the point of the photo; every other image is decoration.
     if (!couple) throw new Error('portrait unavailable');
@@ -385,25 +337,7 @@ async function preparePhoto() {
     line('Terima kasih,', 'italic 36px Georgia, serif', 1622);
     ctx.fillStyle = '#fff2de';
     line($('#guestName').textContent, '51px Georgia, serif', 1686, 730);
-    // Same line icons as the stamp shelf, drawn as paths so no font is needed.
-    const iconPaths = {
-      letter:'M5 9h22v15H5z M5 9l11 9 11-9',
-      jalinan:'M16 26s-10-6.2-10-13a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 26 13c0 6.8-10 13-10 13z',
-      rsvp:'M5 16a11 11 0 1 0 22 0a11 11 0 1 0 -22 0 M10.5 16.5l3.8 3.8 7.4-8'
-    };
-    stampTypes.forEach(([id], index) => {
-      const x = 540 + (index - (stampTypes.length - 1) / 2) * 102;
-      ctx.beginPath();
-      ctx.arc(x, 1760, 33, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.save();
-      ctx.translate(x - 22, 1760 - 22);
-      ctx.scale(44 / 32, 44 / 32);
-      ctx.lineWidth = 2;
-      ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.stroke(new Path2D(iconPaths[id]));
-      ctx.restore();
-    });
+    line('♥', '40px Georgia, serif', 1772);
     $('#rewardPhoto').src = link.href = canvas.toDataURL('image/jpeg', 0.94);
     $('#rewardPhoto').hidden = false;
     link.hidden = false;
