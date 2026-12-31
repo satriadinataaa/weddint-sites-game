@@ -23,9 +23,9 @@ Data tersimpan di `data/store.json`. Ubah konten undangan melalui panel admin ta
 ## Yang sudah tersedia
 
 - Landing page mobile-first dengan countdown zona waktu Asia/Jakarta.
-- Personalized invitation melalui `?guest=token`.
+- Nama tamu dari tautan: `/?to=Bapak+Ahmad` (spasi boleh ditulis `+` atau `%20`, tanda `&` sebaiknya `%26`). Tanpa `to`, undangan menyapa "Tamu Undangan" dan formulir kehadiran menanyakan nama. Tautan siap kirim dibuat di panel admin.
 - Love Story checkpoint, galeri kategori + lightbox, detail acara + Maps.
-- RSVP dengan validasi kuota pax.
+- RSVP dicatat per nama; batas jumlah orang mengikuti daftar tamu, atau 5 orang untuk nama yang tidak terdaftar.
 - Guestbook berstatus pending sampai disetujui admin.
 - Journey Points dan badges idempotent di browser tamu.
 - Admin Basic Auth, dashboard ringkas, pengaturan wedding, moderasi guestbook, RSVP, dan guest management.

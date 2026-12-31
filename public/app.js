@@ -1,5 +1,15 @@
 ﻿const $ = selector => document.querySelector(selector);
-const token = new URLSearchParams(location.search).get('guest') || 'nara-raka';
+// The invitation link names its guest: /?to=Bapak+Ahmad. An "&" inside the name may be typed as is;
+// only the start of another parameter ("&something=") ends the name.
+const invited = (() => {
+  const raw = /[?&]to=(.*?)(?=&[\w.-]+=|$)/i.exec(location.search)?.[1] || '';
+  try { return decodeURIComponent(raw.replace(/\+/g, ' ')).trim(); } catch { return raw; }
+})();
+// Tells apart guests with the same name who opened a link without ?to=.
+function deviceId() {
+  try { return localStorage.rsvpDevice ||= Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  catch { return ''; }
+}
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -7,7 +17,7 @@ function element(tag, text) {
   return node;
 }
 
-function setupForm(form, endpoint) {
+function setupForm(form, endpoint, sender) {
   form.onsubmit = async event => {
     event.preventDefault();
     const button = form.querySelector('button');
@@ -19,7 +29,7 @@ function setupForm(form, endpoint) {
     try {
       const response = await fetch(endpoint, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({...payload, token})
+        body: JSON.stringify({...payload, ...sender})
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Coba kirim kembali.');
@@ -34,7 +44,9 @@ function setupForm(form, endpoint) {
 }
 
 async function init() {
-  const response = await fetch('/api/site?token=' + encodeURIComponent(token));
+  const site = '/api/site?' + new URLSearchParams({to:invited, guest:new URLSearchParams(location.search).get('guest') || ''});
+  // A phone changing networks can drop a request, so a lost one is tried once more.
+  const response = await fetch(site).catch(() => new Promise(done => setTimeout(done, 700)).then(() => fetch(site)));
   if (!response.ok) throw new Error();
   const {settings, guest, guestbook} = await response.json();
   const date = new Date(settings.eventDate);
@@ -51,7 +63,7 @@ async function init() {
   const initials = settings.coupleNames.split('&').map(name => name.trim()[0] || '').join('&');
   for (const seal of document.querySelectorAll('.seal-initials')) seal.textContent = initials;
   $('#introDate').textContent = dateLabel;
-  $('#introGuest').textContent = guest?.displayName || 'Tamu Undangan';
+  $('#introGuest').textContent = guest.displayName || 'Tamu Undangan';
   const part = options => new Intl.DateTimeFormat('id-ID', {...options, timeZone:'Asia/Jakarta'}).format(date);
   $('#dmWeekday').textContent = part({weekday:'long'});
   $('#dmDay').textContent = part({day:'numeric'});
@@ -83,9 +95,12 @@ async function init() {
   tick();
   setInterval(tick, 60000);
   const form = $('#rsvpForm');
-  for (let pax=1; pax <= (guest?.maxPax || 1); pax++) form.elements.pax.add(new Option(pax + ' orang', pax));
+  for (let pax=1; pax <= guest.maxPax; pax++) form.elements.pax.add(new Option(pax + ' orang', pax));
   form.elements.status.onchange = () => {form.elements.pax.disabled = form.elements.status.value !== 'attending';};
-  setupForm(form, '/api/rsvp');
+  // Without a name in the link, the form asks for it.
+  form.elements.name.closest('label').hidden = Boolean(guest.displayName);
+  form.elements.name.required = !guest.displayName;
+  setupForm(form, '/api/rsvp', guest.displayName ? {name:guest.displayName} : {device:deviceId()});
   for (const wish of guestbook) {
     const quote = element('blockquote',wish.message);
     quote.append(element('cite',wish.name));

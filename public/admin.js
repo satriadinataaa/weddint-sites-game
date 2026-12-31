@@ -6,7 +6,10 @@ const view = {rsvpFilter:'all', rsvpSearch:'', wishFilter:'pending', guestSearch
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 const when = iso => iso ? new Intl.DateTimeFormat('id-ID', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Jakarta'}).format(new Date(iso)) : '–';
-const linkFor = guest => location.origin + '/?guest=' + encodeURIComponent(guest.token);
+// The link carries the name itself. Characters that chat apps cut off or misread are written as codes.
+const linkQuery = guest => '?to=' + encodeURIComponent(guest.displayName)
+  .replace(/%20/g, '+').replace(/[!'()*]|\.$/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+const linkFor = guest => location.origin + '/' + linkQuery(guest);
 
 let toastTimer;
 function toast(text, error = false) {
@@ -55,7 +58,8 @@ async function act(button, url, options, success) {
   }
 }
 
-const rsvpOf = guestId => data.rsvps.find(r => r.guestId === guestId);
+const nameKey = name => String(name || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+const rsvpOf = guest => data.rsvps.find(r => !r.device && nameKey(r.guestName) === nameKey(guest.displayName));
 function statusPill(rsvp) {
   if (!rsvp) return '<span class="pill muted">Belum konfirmasi</span>';
   return rsvp.status === 'attending'
@@ -69,7 +73,7 @@ function overview() {
   const attending = data.rsvps.filter(r => r.status === 'attending');
   const declined = data.rsvps.filter(r => r.status !== 'attending');
   const pax = attending.reduce((n, r) => n + Number(r.pax || 0), 0);
-  const answered = guests.filter(g => rsvpOf(g.id)).length;
+  const answered = guests.filter(rsvpOf).length;
   const percent = guests.length ? Math.round(answered / guests.length * 100) : 0;
   const latest = [...data.rsvps].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 6);
   const pending = data.guestbook.filter(w => w.status === 'pending').length;
@@ -84,7 +88,7 @@ function overview() {
     </section>
     <section class="panel">
       <div class="panel-head"><h2>Perkembangan</h2></div>
-      <p><strong>${answered}</strong> dari <strong>${guests.length}</strong> tamu aktif sudah mengisi konfirmasi (${percent}%).</p>
+      <p><strong>${answered}</strong> dari <strong>${guests.length}</strong> nama di daftar tamu sudah mengisi konfirmasi (${percent}%).</p>
       <div class="progress" aria-hidden="true"><i style="width:${percent}%"></i></div>
       <p class="hint" style="margin-top:12px">${Number.isNaN(days) ? '' : days > 0 ? days + ' hari lagi menuju akad nikah · ' + esc(when(data.settings.eventDate)) : 'Hari acara telah tiba.'}</p>
       ${pending ? `<p><button class="btn gold" data-goto="wishes">${pending} ucapan menunggu persetujuan →</button></p>` : ''}
@@ -105,13 +109,13 @@ function overview() {
 /* ---------- Tamu & tautan ---------- */
 function guestsTab() {
   const term = view.guestSearch.toLowerCase();
-  const rows = data.guests.filter(g => !term || g.displayName.toLowerCase().includes(term) || g.token.includes(term));
+  const rows = data.guests.filter(g => !term || g.displayName.toLowerCase().includes(term));
   return `
     <section class="panel">
       <div class="panel-head"><h2>Tambah tamu</h2></div>
-      <p class="hint">Setiap tamu mendapat tautan undangan pribadi yang menampilkan namanya dan membatasi jumlah orang yang bisa dikonfirmasi.</p>
+      <p class="hint">Nama tamu langsung menjadi tautannya, misalnya <code>/?to=Bapak+Ahmad</code>. Tamu yang tidak didaftarkan juga bisa diundang dengan menulis namanya di tautan. Daftar ini berguna untuk mengatur jumlah orang dan melihat siapa yang belum konfirmasi.</p>
       <form id="guestForm" class="inline-form">
-        <label>Nama tamu<input name="displayName" required maxlength="100" placeholder="mis. Bapak Ahmad &amp; keluarga"></label>
+        <label>Nama tamu<input name="displayName" required maxlength="80" placeholder="mis. Bapak Ahmad &amp; keluarga"></label>
         <label>Maks. orang<input name="maxPax" type="number" min="1" max="10" value="2" required></label>
         <button class="btn primary">Tambah</button>
       </form>
@@ -125,9 +129,9 @@ function guestsTab() {
         <thead><tr><th>Nama</th><th>Tautan undangan</th><th>Maks.</th><th>Kehadiran</th><th>Aksi</th></tr></thead>
         <tbody>${rows.map(g => `<tr class="${g.active ? '' : 'inactive'}">
           <td data-label="Nama"><strong>${esc(g.displayName)}</strong>${g.active ? '' : '<br><span class="pill muted">Nonaktif</span>'}</td>
-          <td data-label="Tautan"><div class="link-cell"><code title="${esc(linkFor(g))}">?guest=${esc(g.token)}</code></div></td>
+          <td data-label="Tautan"><div class="link-cell"><code title="${esc(linkFor(g))}">${esc(linkQuery(g))}</code></div></td>
           <td data-label="Maks.">${esc(g.maxPax)} orang</td>
-          <td data-label="Kehadiran">${statusPill(rsvpOf(g.id))}</td>
+          <td data-label="Kehadiran">${statusPill(rsvpOf(g))}</td>
           <td data-label="Aksi"><div class="actions">
             <button class="icon-btn" data-copy="${esc(g.id)}">Salin tautan</button>
             <button class="icon-btn ok" data-wa="${esc(g.id)}">Kirim WA</button>
@@ -161,12 +165,13 @@ function rsvpTab() {
         <input class="search" id="rsvpSearch" type="search" placeholder="Cari nama…" value="${esc(view.rsvpSearch)}" aria-label="Cari konfirmasi">
       </div>
       ${rows.length ? `<div class="table-wrap"><table>
-        <thead><tr><th>Tamu</th><th>Status</th><th>Catatan</th><th>Waktu</th></tr></thead>
+        <thead><tr><th>Tamu</th><th>Status</th><th>Catatan</th><th>Waktu</th><th>Aksi</th></tr></thead>
         <tbody>${rows.map(r => `<tr>
           <td data-label="Tamu"><strong>${esc(r.guestName)}</strong></td>
           <td data-label="Status">${statusPill(r)}</td>
           <td data-label="Catatan">${esc(r.note) || '–'}</td>
-          <td data-label="Waktu">${esc(when(r.updatedAt))}</td></tr>`).join('')}</tbody></table></div>`
+          <td data-label="Waktu">${esc(when(r.updatedAt))}</td>
+          <td data-label="Aksi"><button class="icon-btn danger" data-delete-rsvp="${esc(r.id)}">Hapus</button></td></tr>`).join('')}</tbody></table></div>`
         : '<p class="empty">Belum ada konfirmasi yang cocok.</p>'}
     </section>`;
 }
@@ -318,9 +323,14 @@ document.addEventListener('click', async event => {
     const g = guest(d.toggle);
     return act(button, '/api/admin/guests/' + g.id, {method:'POST', body:JSON.stringify({active:!g.active})}, g.active ? 'Tautan dinonaktifkan.' : 'Tautan diaktifkan.');
   }
+  if (d.deleteRsvp) {
+    const r = data.rsvps.find(row => row.id === d.deleteRsvp);
+    if (!confirm('Hapus konfirmasi dari "' + r.guestName + '"?')) return;
+    return act(button, '/api/admin/rsvps/' + r.id + '/delete', {method:'POST'}, 'Konfirmasi dihapus.');
+  }
   if (d.deleteGuest) {
     const g = guest(d.deleteGuest);
-    if (!confirm('Hapus tamu "' + g.displayName + '"? Tautan undangan dan konfirmasi kehadirannya ikut terhapus.')) return;
+    if (!confirm('Hapus tamu "' + g.displayName + '"? Konfirmasi kehadirannya ikut terhapus.')) return;
     return act(button, '/api/admin/guests/' + g.id + '/delete', {method:'POST'}, 'Tamu dihapus.');
   }
   if (d.wish) {

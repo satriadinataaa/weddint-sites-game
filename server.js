@@ -76,35 +76,49 @@ function auth(req, res) {
   if (user !== ADMIN_USER || pass !== ADMIN_PASS) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Wedding Journey Admin"' }); res.end('Invalid credentials'); return false; }
   return true;
 }
-function publicData(store, token) {
-  const guest = store.guests.find(g => g.token === token && g.active) || null;
-  return { settings: store.settings, guest: guest && { id: guest.id, displayName: guest.displayName, maxPax: guest.maxPax }, stories: store.stories.filter(s => s.status === 'published').sort((a,b) => a.sortOrder - b.sortOrder), gallery: store.gallery.filter(p => p.status === 'published').sort((a,b) => a.sortOrder - b.sortOrder), guestbook: store.guestbook.filter(g => g.status === 'published').slice(-30).reverse() };
+// A guest is whoever the invitation link names: /?to=Bapak+Ahmad. The list in the admin panel is
+// optional; a name on it only adds its own seat limit and the "not answered yet" overview.
+const OPEN_PAX = 5; // seats for a name that is not on the list
+const guestName = value => String(value || '').normalize('NFC').replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, 80).trim();
+const sameName = (a, b) => guestName(a).toLowerCase() === guestName(b).toLowerCase();
+const listedGuest = (store, name) => store.guests.find(g => sameName(g.displayName, name));
+
+function publicData(store, to, token) {
+  // Links from before ?to= carried a code instead of a name; they keep working.
+  const listed = guestName(to) ? listedGuest(store, to) : store.guests.find(g => token && g.token === token);
+  const name = listed ? (listed.active ? listed.displayName : '') : guestName(to);
+  return { settings: store.settings, guest: { displayName: name, maxPax: (name && listed?.maxPax) || OPEN_PAX }, stories: store.stories.filter(s => s.status === 'published').sort((a,b) => a.sortOrder - b.sortOrder), gallery: store.gallery.filter(p => p.status === 'published').sort((a,b) => a.sortOrder - b.sortOrder), guestbook: store.guestbook.filter(g => g.status === 'published').slice(-30).reverse() };
 }
 function audit(store, action, entity, entityId) { store.audit.push({ id: id('audit'), action, entity, entityId, timestamp: new Date().toISOString() }); store.audit = store.audit.slice(-200); }
 
 function api(store, method, url, input) {
   const pathname = url.pathname;
-  if (pathname === '/api/site' && method === 'GET') return result(200, publicData(store, url.searchParams.get('token') || 'nara-raka'));
+  if (pathname === '/api/site' && method === 'GET') return result(200, publicData(store, url.searchParams.get('to'), url.searchParams.get('guest')));
   if (pathname === '/api/rsvp' && method === 'POST') {
-    const guest = store.guests.find(g => g.token === input.token && g.active);
+    const name = guestName(input.name);
+    if (!name) return result(400, { error: 'Tulis nama Anda dulu.' });
+    const guest = listedGuest(store, name);
+    // Names typed in by hand on a link without ?to= are told apart per browser, so two people called Budi both count.
+    const device = guest ? '' : String(input.device || '').slice(0, 40);
+    const own = row => sameName(row.guestName ?? row.name, name) && (row.device || '') === device;
     const pax = Number(input.pax); const status = input.status === 'attending' ? 'attending' : 'not_attending';
-    if (!guest || !Number.isInteger(pax) || pax < 0 || pax > guest.maxPax || (status === 'attending' && pax < 1)) return result(400, { error: 'Data RSVP tidak valid.' });
-    const existing = store.rsvps.find(r => r.guestId === guest.id); const record = { id: existing?.id || id('rsvp'), guestId: guest.id, guestName: guest.displayName, status, pax, note: String(input.note || '').slice(0, 300), updatedAt: new Date().toISOString() };
+    if (!Number.isInteger(pax) || pax < 0 || pax > (guest?.maxPax || OPEN_PAX) || (status === 'attending' && pax < 1)) return result(400, { error: 'Data RSVP tidak valid.' });
+    const existing = store.rsvps.find(own); const record = { id: existing?.id || id('rsvp'), guestId: guest?.id || null, guestName: guest?.displayName || name, ...(device && { device }), status, pax, note: String(input.note || '').slice(0, 300), updatedAt: new Date().toISOString() };
     const message = String(input.message || '').trim();
     if (message && (message.length < 3 || message.length > 500)) return result(400, { error: 'Isi ucapan dengan 3–500 karakter.' });
     if (existing) Object.assign(existing, record);
     else store.rsvps.push(record);
     let wish;
-    if (message && !store.guestbook.some(wish => wish.guestId === guest.id && wish.message === message)) {
-      wish = { id: id('wish'), guestId: guest.id, name: guest.displayName, message, status: 'pending', createdAt: record.updatedAt };
+    if (message && !store.guestbook.some(wish => own(wish) && wish.message === message)) {
+      wish = { id: id('wish'), guestId: record.guestId, name: record.guestName, ...(device && { device }), message, status: 'pending', createdAt: record.updatedAt };
       store.guestbook.push(wish);
     }
     return result(200, { ok: true, rsvp: record, message: message ? 'Sudah kami catat, terima kasih! Pesannya kami baca dulu sebelum tampil di sini.' : 'Sudah kami catat. Terima kasih sudah mengabari!' }, { rsvps: record, guestbook: wish });
   }
   if (pathname === '/api/guestbook' && method === 'POST') {
-    const guest = store.guests.find(g => g.token === input.token && g.active); const name = String(input.name || guest?.displayName || '').trim(); const message = String(input.message || '').trim();
+    const name = guestName(input.name); const message = String(input.message || '').trim();
     if (!name || message.length < 3 || message.length > 500) return result(400, { error: 'Nama dan ucapan wajib diisi (3–500 karakter).' });
-    const wish = { id: id('wish'), guestId: guest?.id || null, name: name.slice(0, 80), message, status: 'pending', createdAt: new Date().toISOString() };
+    const wish = { id: id('wish'), guestId: listedGuest(store, name)?.id || null, name, message, status: 'pending', createdAt: new Date().toISOString() };
     store.guestbook.push(wish);
     return result(201, { ok: true, message: 'Ucapanmu sudah masuk dan menunggu moderasi.' }, { guestbook: wish });
   }
@@ -126,22 +140,26 @@ function api(store, method, url, input) {
     }
     const match = pathname.match(/^\/api\/admin\/(guestbook|gallery|stories)\/([^/]+)\/(approve|hide|delete)$/);
     if (match && method === 'POST') { const [, collection, itemId, action] = match; const list = collection === 'guestbook' ? store.guestbook : collection === 'gallery' ? store.gallery : store.stories; const item = list.find(x => x.id === itemId); if (!item) return result(404, { error: 'Data tidak ditemukan.' }); if (action === 'delete') list.splice(list.indexOf(item), 1); else item.status = action === 'approve' ? 'published' : 'hidden'; audit(store, action, collection, itemId); return result(200, { ok: true }); }
+    const rsvpDelete = pathname.match(/^\/api\/admin\/rsvps\/([^/]+)\/delete$/);
+    if (rsvpDelete && method === 'POST') {
+      const rsvp = store.rsvps.find(r => r.id === rsvpDelete[1]);
+      if (!rsvp) return result(404, { error: 'Konfirmasi tidak ditemukan.' });
+      store.rsvps.splice(store.rsvps.indexOf(rsvp), 1); audit(store, 'delete', 'rsvp', rsvp.id); return result(200, { ok: true });
+    }
     if (pathname === '/api/admin/guests' && method === 'POST') {
-      const displayName = String(input.displayName || '').trim();
+      const displayName = guestName(input.displayName);
       if (!displayName) return result(400, { error: 'Nama tamu wajib diisi.' });
-      // Tokens become invitation links, so keep them unique and URL-safe.
-      const base = String(input.token || displayName).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'tamu';
-      let token = base;
-      for (let n = 2; store.guests.some(g => g.token === token); n++) token = base + '-' + n;
-      const guest = { id: id('guest'), displayName: displayName.slice(0, 100), token, maxPax: Math.max(1, Math.min(10, Number(input.maxPax) || 1)), active: true };
+      // The name is the invitation link, so it can be on the list only once.
+      if (listedGuest(store, displayName)) return result(400, { error: 'Nama ini sudah ada di daftar tamu.' });
+      const guest = { id: id('guest'), displayName, maxPax: Math.max(1, Math.min(10, Number(input.maxPax) || 1)), active: true };
       store.guests.push(guest); audit(store, 'create', 'guest', guest.id); return result(201, guest);
     }
     const guestEdit = pathname.match(/^\/api\/admin\/guests\/([^/]+)(\/delete)?$/);
     if (guestEdit && method === 'POST') {
       const guest = store.guests.find(g => g.id === guestEdit[1]);
       if (!guest) return result(404, { error: 'Tamu tidak ditemukan.' });
-      if (guestEdit[2]) { store.guests.splice(store.guests.indexOf(guest), 1); store.rsvps = store.rsvps.filter(r => r.guestId !== guest.id); audit(store, 'delete', 'guest', guest.id); return result(200, { ok: true }); }
-      if (input.displayName !== undefined) { const name = String(input.displayName).trim(); if (!name) return result(400, { error: 'Nama tamu wajib diisi.' }); guest.displayName = name.slice(0, 100); }
+      if (guestEdit[2]) { store.guests.splice(store.guests.indexOf(guest), 1); store.rsvps = store.rsvps.filter(r => r.device || !sameName(r.guestName, guest.displayName)); audit(store, 'delete', 'guest', guest.id); return result(200, { ok: true }); }
+      if (input.displayName !== undefined) { const name = guestName(input.displayName); if (!name) return result(400, { error: 'Nama tamu wajib diisi.' }); guest.displayName = name; }
       if (input.maxPax !== undefined) guest.maxPax = Math.max(1, Math.min(10, Number(input.maxPax) || 1));
       if (input.active !== undefined) guest.active = Boolean(input.active);
       audit(store, 'update', 'guest', guest.id); return result(200, guest);
