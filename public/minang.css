@@ -1083,36 +1083,31 @@
 #loadStatus:not(:empty) { padding:24px; }
 .leaf {
   position:relative; padding-inline:clamp(26px,4.4vw,68px);
-  background:linear-gradient(var(--from),var(--mid) 50%,var(--to));
+  /* Lamplight falls on one side of the cloth, the other side lies in shade. */
+  background:
+    radial-gradient(ellipse 85% 42% at var(--gx) var(--gy),#e8a04a3d,#d9702a1c 45%,transparent 76%),
+    radial-gradient(ellipse 75% 42% at calc(100% - var(--gx)) calc(100% - var(--gy)),#2c061666,transparent 80%),
+    linear-gradient(var(--from),var(--mid) 50%,var(--to));
 }
-#top { --from:#4a0e25; --mid:#5c1630; --to:#6f2234; padding-top:clamp(40px,5vw,64px); }
-#details { --from:#6f2234; --mid:#78302f; --to:#702d30; }
-#rsvp { --from:#702d30; --mid:#5f2038; --to:#4f1c40; }
-#jalinan { --from:#4f1c40; --mid:#3f1940; --to:#4a1737; }
-#hadiah { --from:#4a1737; --mid:#671d33; --to:#5e1a30; }
-#collection { --from:#5e1a30; --mid:#48112c; --to:#3b0c1f; padding-bottom:clamp(44px,6vw,72px); }
-/* Silk and paper grain run unbroken over all the sections; the songket comes and goes in them. */
-.paper::after {
-  content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:url('/assets/tekstur-kertas.webp') 0 0 / 200px,url('/assets/tekstur-sutra.webp') 0 0 / 1100px 1467px;
-}
+#top { padding-top:clamp(40px,5vw,64px); }
+#collection { padding-bottom:clamp(44px,6vw,72px); }
 .leaf > * { position:relative; z-index:1; }
+/* The songket is woven through the whole page: soft behind the words, brighter where the cloth lies free. */
 .leaf::after {
-  content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.5;
-  background:url('/assets/songket-emas.webp') center top / 96px 144px;
-  -webkit-mask-image:radial-gradient(ellipse 78% 34% at var(--sx,100%) var(--sy,38%),#000,transparent);
-  mask-image:radial-gradient(ellipse 78% 34% at var(--sx,100%) var(--sy,38%),#000,transparent);
+  content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:url('/assets/songket-tabur.svg') center top / 90px 120px;
+  --weave:linear-gradient(transparent var(--hem),#00000094 calc(var(--hem) + 12px),#0000004d calc(var(--hem) + 56px),#0000004d calc(100% - 120px),#000000c4);
+  -webkit-mask-image:var(--weave); mask-image:var(--weave); --hem:-14px;
 }
-#details { --sx:0%; --sy:64%; }
-#rsvp { --sx:100%; --sy:37%; }
-#jalinan { --sx:0%; --sy:40%; }
-#hadiah { --sx:100%; --sy:62%; }
-#collection { --sx:10%; --sy:62%; }
-/* A sagging gonjong line instead of a ruled border. */
-.leaf + .leaf { padding-top:clamp(92px,11vw,128px); }
+.leaf + .leaf::after { --hem:78px; }
+/* A dark breath around the letters keeps them clear of the gold threads. */
+.leaf :is(p,h2,blockquote,figcaption,label,output,.when) { text-shadow:0 0 4px #4d0b1c,0 0 9px #4d0b1ccc; }
+.leaf .acara :is(p,h3,.acara-time) { text-shadow:none; }
+/* Between two sections hangs the edge of a pelaminan curtain. */
+.leaf + .leaf { padding-top:clamp(126px,13vw,150px); }
 .leaf + .leaf::before {
-  content:''; position:absolute; z-index:1; top:0; left:6%; right:6%; height:clamp(38px,5vw,58px);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 70' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23efc988' stop-opacity='0'/%3E%3Cstop offset='.18' stop-color='%23efc988'/%3E%3Cstop offset='.82' stop-color='%23efc988'/%3E%3Cstop offset='1' stop-color='%23efc988' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)'%3E%3Cpath d='M0 4C110 44 210 60 300 60S490 44 600 4' stroke-width='1.8'/%3E%3Cpath d='M30 4C130 36 220 50 300 50S470 36 570 4' stroke-width='.8' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; opacity:.75; pointer-events:none;
+  content:''; position:absolute; z-index:1; top:0; left:0; right:0; height:88px; pointer-events:none;
+  background:url('/assets/lidah-pelaminan.svg') 0 0 / 52.8px 88px round;
 }
 @media (min-width:701px) {
   #book { background:linear-gradient(90deg,#390b20,#5a1730 47%,#4a0e25 47%); border-radius:18px; border-color:#e7c78855; }
@@ -1124,7 +1119,6 @@
   .plate,.paper { border-radius:0; }
   .plate { border:0; }
   .leaf { padding-inline:26px; }
-  .paper::after { background-size:200px,760px 1013px; }
   .colophon { padding-top:14px; }
 }
 #jalinan .path-board { margin-inline:auto; }
@@ -1159,12 +1153,12 @@
   --veil:#5c1020; --head:#d6a052; --body:#eedbc3; --accent:#dbb274; --rule:#f3b04f59; --gold:#c98f3d;
   --btn:linear-gradient(110deg,#e2b873,#c98f3d); --btn-ink:#4e0f1a;
 }
-#top { --from:#6b1226; --mid:#7a182a; --to:#701621; }
-#details { --from:#701621; --mid:#7f1f1d; --to:#6e1815; }
-#rsvp { --from:#6e1815; --mid:#751a2a; --to:#641427; }
-#jalinan { --from:#641427; --mid:#571223; --to:#681526; }
-#hadiah { --from:#681526; --mid:#801b28; --to:#731819; }
-#collection { --from:#731819; --mid:#671424; --to:#4f0f1b; }
+#top { --from:#3f0818; --mid:#7b122c; --to:#861c2a; --gx:88%; --gy:16%; }
+#details { --from:#861c2a; --mid:#841a26; --to:#6b1023; --gx:8%; --gy:58%; }
+#rsvp { --from:#6b1023; --mid:#7c132d; --to:#520a20; --gx:92%; --gy:30%; }
+#jalinan { --from:#520a20; --mid:#5e0f24; --to:#801727; --gx:6%; --gy:78%; }
+#hadiah { --from:#801727; --mid:#8a1f24; --to:#781426; --gx:88%; --gy:50%; }
+#collection { --from:#781426; --mid:#620f25; --to:#360814; --gx:12%; --gy:34%; }
 
 /* Opening page */
 .intro-arch::after { background:linear-gradient(90deg,transparent 30%,#5c102055 47%,#5c1020e0 68%,#4a0c1a); }
@@ -1181,7 +1175,8 @@
 }
 
 /* Invitation */
-#albumShell { background:linear-gradient(115deg,#4f0f1be8,#741a28d9 52%,#4f0f1be8),url('/assets/songket-weave.svg') center / 78px,#5c1020; }
+#albumShell { background:linear-gradient(115deg,#3f0818cc,#7b122ca8 52%,#3f0818cc),url('/assets/songket-tabur.svg') center / 90px 120px,#5c1020; }
+.mast { background:linear-gradient(#3f0818e6,#3f081899 80%,transparent); }
 .ambience { background:none; }
 .ambience::before,.ambience::after { filter:none; opacity:.85; }
 .mast,.colophon { color:var(--accent); border-color:var(--rule); }
@@ -1194,8 +1189,6 @@
 .portrait-inscription { color:#6d1220; }
 .paper { background:none; color:var(--body); --line:var(--rule); }
 .paper::before { content:none; }
-.leaf::after { opacity:.45; }
-.leaf + .leaf::before { opacity:1; }
 .leaf > h2,.when #dmDay,.when .by-hand,.closing .signature { color:var(--head) !important; }
 .leaf > p,#jalinan > p,#rsvp > p,#collection > p,.opening-words p,.ayat-arabic,.ayat blockquote,.gift-intro,
 .when div > :is(#dmWeekday,#dmMonth),.paper .rsvp-card label,#published blockquote { color:var(--body); }
@@ -1204,7 +1197,7 @@
 .paper .rsvp-card :is(input,textarea,select) { border-color:#f3b04f99; background-color:#fff6e6; color:#4e0f1a; }
 .paper .primary:not(#openStory),.env-hint { border:0; color:var(--btn-ink); background:var(--btn); box-shadow:0 8px 20px -8px #260609bb; }
 .paper .primary:not(#openStory):hover { background:var(--btn); filter:brightness(1.07); }
-.paper .quiet { border-color:#f3b04f99; color:#e6c898; }
+.paper .quiet { border-color:#f3b04f99; color:#e6c898; background:#4d0b1ca6; }
 .path-board { background:#fff3dc; border-color:var(--gold); box-shadow:0 0 0 5px #4f0f1b,0 0 0 6px #f3b04f99,0 16px 30px -8px #260609bb; }
 #pathCells button { border-color:#e5bd80; }
 #pathCells button:nth-child(even) { background:#f8dcae80; }
@@ -1247,7 +1240,7 @@
 .acara > :not(svg) { position:relative; }
 .paper .leaf .acara h3 { margin:0; font:400 clamp(27px,9.3vw,48px)/1 var(--hand); letter-spacing:0; white-space:nowrap; }
 .paper .leaf .acara .acara-time { max-width:none; margin:10px 0 0; text-align:center; color:inherit; font:500 clamp(16px,4.5vw,20px)/1.3 var(--serif); font-variant-numeric:lining-nums; }
-.acara-time b { display:block; margin-bottom:5px; font:500 clamp(46px,14.6vw,74px)/1 var(--serif); letter-spacing:-.02em; }
+.acara-time b { display:block; white-space:nowrap; margin-bottom:5px; font:500 clamp(46px,14.6vw,74px)/1 var(--serif); letter-spacing:-.02em; }
 .acara-time span { display:block; }
 .acara-akad { color:#4e0f1a; }
 .paper .leaf .acara-akad h3,.acara-akad b { color:#7a1526; }
