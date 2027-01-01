@@ -1298,3 +1298,20 @@
 @media (min-width:701px) and (max-width:1023px) { .paper .leaf > h2 { font-size:clamp(25px,3.7vw,42px); } }
 /* The plate already says it; here it only disappeared into the blossoms. */
 .plate-caption { display:none; }
+/* On a phone the picture stays at the top and the invitation scrolls underneath it. */
+@media (max-width:700px) and (min-height:480px) {
+  html { --gambar:clamp(168px,30vh,258px); scroll-padding-top:var(--gambar); }
+  @supports (height:1svh) { html { --gambar:clamp(168px,30svh,258px); } }
+  .plate { position:sticky; top:0; z-index:3; height:var(--gambar); min-height:0; box-shadow:0 1px 0 #e3b566,0 10px 22px -6px #26060ccc; }
+  #top { scroll-margin-top:90px; }
+  /* While someone is typing the keyboard already takes half the screen. */
+  #book:has(textarea:focus,input:focus) .plate { position:relative; }
+  .plate-frame .sun { top:9%; width:min(60cqw,82cqh); }
+  #portraitNames { font-size:clamp(18px,15.5cqw,44px); white-space:nowrap; }
+  #portraitDate { font-size:clamp(9px,6.6cqw,14px); }
+  .potret { width:min(54vw,206px); }
+  /* The song credits move to the foot of the screen, clear of the names on the picture. */
+  #welcome[hidden] ~ .music-toggle .now-playing { position:fixed; top:auto; right:auto; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); translate:-50% 8px; width:max-content; max-width:88vw; }
+  #welcome[hidden] ~ .music-toggle .now-playing.show { translate:-50% 0; }
+  #welcome[hidden] ~ .music-toggle .now-playing:not(.show) { opacity:0; }
+}
