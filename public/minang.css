@@ -978,11 +978,11 @@
 .lights i { border-radius:1px; background:linear-gradient(#ffefbd,#fdc661 55%,#e0852f); box-shadow:0 0 5px #ffbe5ccc,0 0 14px #ff9d3d66,inset 0 0 2px #7a2d0d; }
 .lights b { width:12%; aspect-ratio:1; translate:-50% -50%; opacity:0; will-change:transform,opacity;
   background:radial-gradient(ellipse 50% 4% at center,#fff8e0,#ffe09a88 55%,transparent),radial-gradient(ellipse 4% 50% at center,#fff8e0,#ffe09a88 55%,transparent),radial-gradient(circle at center,#fffbe9 6%,#ffd98299 15%,transparent 42%); }
-/* A turning ring of gold light behind the couple when they arrive. */
-.intro-halo { position:absolute; opacity:0; will-change:transform,opacity; }
-.intro-halo > * { position:absolute; inset:0; }
-.intro-halo i { border-radius:50%; background:radial-gradient(#ffe6ad 8%,#ffc76a99 38%,transparent 70%); }
-.intro-halo svg { width:100%; height:100%; overflow:visible; fill:none; stroke:#ffe3a0; stroke-width:1; }
+/* Flowers in the four corners: one drawing, mirrored about its own corner, waiting just off the screen. */
+.gate-corner { position:absolute; left:0; bottom:0; width:clamp(300px,62vh,86vw); height:auto; transform-origin:0 100%; transform:translate(-120%,120%); pointer-events:none; will-change:transform; filter:drop-shadow(0 12px 18px #2a051299); }
+.gate-corner.right { left:100%; scale:-1 1; }
+.gate-corner.top { bottom:100%; scale:1 -1; }
+.gate-corner.top.right { scale:-1 -1; }
 .gate-veil { background:#2a0815; }
 .film-control { z-index:4; }
 .skip-intro { top:max(68px,calc(env(safe-area-inset-top) + 68px)); }
@@ -1005,8 +1005,14 @@
 @font-face { font-family:'EB Garamond'; src:url('/assets/fonts/eb-garamond-italic.woff2') format('woff2'); font-weight:400 500; font-style:italic; font-display:swap; }
 @font-face { font-family:'Italianno'; src:url('/assets/fonts/italianno.woff2') format('woff2'); font-display:swap; }
 
-.leaf > h2 { font:400 clamp(46px,5vw,62px)/1.05 var(--hand); letter-spacing:0; color:#efc988 !important; text-align:left; filter:none; margin-bottom:14px; }
-.leaf > p,#jalinan > p,#rsvp > p,#collection > p { text-align:left; margin-inline:0; max-width:44ch; font:18px/1.55 var(--serif); color:#f8e6d2; }
+/* Section titles: maroon handwriting on a gold woven ribbon. */
+.paper .leaf > h2 {
+  display:table; max-width:100%; margin:0 auto 26px; padding:9px 7px 7px; border:solid transparent; border-width:0 36px;
+  border-image:url('/assets/pita-judul.svg') 0 72 fill / 0 36px stretch;
+  font:400 clamp(30px,10.2vw,56px)/1.1 var(--hand); letter-spacing:0; text-align:center; white-space:nowrap;
+  color:#5a0c1c; -webkit-text-stroke:.55px #5a0c1c; text-shadow:none; filter:drop-shadow(0 8px 10px #2c061699);
+}
+.leaf > p,#jalinan > p,#rsvp > p,#collection > p { text-align:center; margin-inline:auto; max-width:40ch; font:500 18.5px/1.55 var(--serif); }
 .by-hand,.signature { font-family:var(--hand); }
 
 .signature { font-size:46px; line-height:1.15; }
@@ -1020,10 +1026,10 @@
 .opening-words p { max-width:44ch; margin:0 auto .8em; text-align:center; font:19px/1.55 var(--serif); color:#fff1df; }
 
 /* When and where: set like a printed card. */
-.when { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:16px; margin:22px 0 26px; }
+.when { display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; column-gap:16px; margin:22px 0 26px; }
 .when #dmDay { font:500 92px/.8 var(--serif); font-variant-numeric:lining-nums; color:#efc988; }
 .when div > :is(#dmWeekday,#dmMonth) { display:block; margin:0; font:24px/1.2 var(--serif); letter-spacing:0; text-transform:none; color:#fff1df; }
-.when .by-hand { grid-column:1/-1; margin:14px 0 0; font-size:35px; line-height:1.1; color:#efc988; rotate:-1.5deg; transform-origin:left; }
+.when .by-hand { grid-column:1/-1; margin:14px 0 0; font-size:37px; line-height:1.1; color:#efc988; text-align:center; rotate:-1.5deg; }
 
 /* The form sits straight on the page. */
 .rsvp-card { padding:6px 0 0; border:0; background:none; box-shadow:none; gap:17px; }
@@ -1043,7 +1049,7 @@
 .paper .quiet { font-size:15px; border-radius:6px; }
 
 #hadiah { text-align:left; }
-#hadiah > .gift-intro { margin-inline:0; }
+#hadiah > .gift-intro { margin-inline:auto; }
 .envelope { text-align:center; }
 .env-card { font:30px/1 var(--hand); }
 .env-hint { margin-top:20px; font-size:16px; font-weight:700; border-radius:6px; }
@@ -1053,7 +1059,7 @@
 
 #openStory { border-radius:8px; }
 .story-invite strong { font-size:21px; }
-.closing { text-align:left; border:0; padding-top:8px; font:18px/1.55 var(--serif); }
+.closing { text-align:center; border:0; padding-top:8px; font:18px/1.55 var(--serif); }
 .closing .signature { margin-top:18px; color:#efc988; }
 .reunion-message h2 { font:400 54px/1.1 var(--hand); background:none; color:#fff1df; }
 
@@ -1087,24 +1093,25 @@
   background:
     radial-gradient(ellipse 85% 42% at var(--gx) var(--gy),#e8a04a3d,#d9702a1c 45%,transparent 76%),
     radial-gradient(ellipse 75% 42% at calc(100% - var(--gx)) calc(100% - var(--gy)),#2c061666,transparent 80%),
+    url('/assets/songket-bayang.svg') center top / 90px 120px,
     linear-gradient(var(--from),var(--mid) 50%,var(--to));
 }
 #top { padding-top:clamp(40px,5vw,64px); }
 #collection { padding-bottom:clamp(44px,6vw,72px); }
 .leaf > * { position:relative; z-index:1; }
-/* The songket is woven through the whole page: soft behind the words, brighter where the cloth lies free. */
+/* Gold songket shines only where the cloth lies free, at the seams. Behind the words the same weave
+   runs on tone in tone (songket-bayang.svg, in .leaf above), darker than the cloth, so light text stays clear. */
 .leaf::after {
   content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
   background:url('/assets/songket-tabur.svg') center top / 90px 120px;
-  --weave:linear-gradient(transparent var(--hem),#00000094 calc(var(--hem) + 12px),#0000004d calc(var(--hem) + 56px),#0000004d calc(100% - 120px),#000000c4);
-  -webkit-mask-image:var(--weave); mask-image:var(--weave); --hem:-14px;
+  --weave:linear-gradient(transparent calc(100% - 96px),#000000b8);
+  -webkit-mask-image:var(--weave); mask-image:var(--weave);
 }
-.leaf + .leaf::after { --hem:78px; }
-/* A dark breath around the letters keeps them clear of the gold threads. */
-.leaf :is(p,h2,blockquote,figcaption,label,output,.when) { text-shadow:0 0 4px #4d0b1c,0 0 9px #4d0b1ccc; }
+.leaf :is(p,blockquote,figcaption,label,output,.when) { text-shadow:0 1px 2px #2c0616b3; }
 .leaf .acara :is(p,h3,.acara-time) { text-shadow:none; }
 /* Between two sections hangs the edge of a pelaminan curtain. */
-.leaf + .leaf { padding-top:clamp(126px,13vw,150px); }
+.leaf + .leaf { padding-top:118px; }
+.leaf:not(:last-child) { padding-bottom:clamp(76px,8vw,96px); }
 .leaf + .leaf::before {
   content:''; position:absolute; z-index:1; top:0; left:0; right:0; height:88px; pointer-events:none;
   background:url('/assets/lidah-pelaminan.svg') 0 0 / 52.8px 88px round;
@@ -1150,15 +1157,16 @@
    velvet maroon, carved-wood red and the warm gold of the suntiang.
    ===================================================================== */
 :root {
-  --veil:#5c1020; --head:#d6a052; --body:#eedbc3; --accent:#dbb274; --rule:#f3b04f59; --gold:#c98f3d;
+  --veil:#5c1020; --head:#eabb6c; --body:#fdf0dd; --accent:#dbb274; --rule:#f3b04f59; --gold:#c98f3d;
   --btn:linear-gradient(110deg,#e2b873,#c98f3d); --btn-ink:#4e0f1a;
 }
-#top { --from:#3f0818; --mid:#7b122c; --to:#861c2a; --gx:88%; --gy:16%; }
-#details { --from:#861c2a; --mid:#841a26; --to:#6b1023; --gx:8%; --gy:58%; }
-#rsvp { --from:#6b1023; --mid:#7c132d; --to:#520a20; --gx:92%; --gy:30%; }
-#jalinan { --from:#520a20; --mid:#5e0f24; --to:#801727; --gx:6%; --gy:78%; }
-#hadiah { --from:#801727; --mid:#8a1f24; --to:#781426; --gx:88%; --gy:50%; }
-#collection { --from:#781426; --mid:#620f25; --to:#360814; --gx:12%; --gy:34%; }
+#top { --from:#5a0d20; --mid:#74122a; --to:#82192a; --gx:88%; --gy:16%; }
+#mempelai { --from:#82192a; --mid:#6d1226; --to:#801a28; --gx:10%; --gy:30%; }
+#details { --from:#801a28; --mid:#7c1826; --to:#6b1023; --gx:8%; --gy:58%; }
+#rsvp { --from:#6b1023; --mid:#78132b; --to:#5c0d22; --gx:92%; --gy:30%; }
+#jalinan { --from:#5c0d22; --mid:#641026; --to:#7a1627; --gx:6%; --gy:78%; }
+#hadiah { --from:#7a1627; --mid:#841d25; --to:#731426; --gx:88%; --gy:50%; }
+#collection { --from:#731426; --mid:#651026; --to:#4a0a1a; --gx:12%; --gy:34%; }
 
 /* Opening page */
 .intro-arch::after { background:linear-gradient(90deg,transparent 30%,#5c102055 47%,#5c1020e0 68%,#4a0c1a); }
@@ -1189,7 +1197,7 @@
 .portrait-inscription { color:#6d1220; }
 .paper { background:none; color:var(--body); --line:var(--rule); }
 .paper::before { content:none; }
-.leaf > h2,.when #dmDay,.when .by-hand,.closing .signature { color:var(--head) !important; }
+.when #dmDay,.when .by-hand,.closing .signature { color:var(--head) !important; }
 .leaf > p,#jalinan > p,#rsvp > p,#collection > p,.opening-words p,.ayat-arabic,.ayat blockquote,.gift-intro,
 .when div > :is(#dmWeekday,#dmMonth),.paper .rsvp-card label,#published blockquote { color:var(--body); }
 .ayat figcaption,.paper :is(.feedback,output),#published cite,#published:not(:empty)::before { color:var(--accent) !important; }
@@ -1238,7 +1246,7 @@
 .acara-shape { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .acara-shape path { vector-effect:non-scaling-stroke; }
 .acara > :not(svg) { position:relative; }
-.paper .leaf .acara h3 { margin:0; font:400 clamp(27px,9.3vw,48px)/1 var(--hand); letter-spacing:0; white-space:nowrap; }
+.paper .leaf .acara h3 { margin:0; font:400 clamp(25px,8.6vw,46px)/1 var(--hand); letter-spacing:0; white-space:nowrap; }
 .paper .leaf .acara .acara-time { max-width:none; margin:10px 0 0; text-align:center; color:inherit; font:500 clamp(16px,4.5vw,20px)/1.3 var(--serif); font-variant-numeric:lining-nums; }
 .acara-time b { display:block; white-space:nowrap; margin-bottom:5px; font:500 clamp(46px,14.6vw,74px)/1 var(--serif); letter-spacing:-.02em; }
 .acara-time span { display:block; }
@@ -1253,9 +1261,40 @@
 .acara-resepsi .acara-light { opacity:.28; animation-delay:1.7s; }
 @keyframes acara-light { 0% { transform:skewX(-14deg) translateX(0); } 32%,100% { transform:skewX(-14deg) translateX(330px); } }
 @media (prefers-reduced-motion:reduce) { .acara { transition:none; } .waiting .acara { opacity:1; transform:none; } .acara-light { animation:none; opacity:0 !important; } }
-.acara-place { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 20px; margin-top:20px; }
-.paper .leaf .acara-place p { flex:1 1 230px; max-width:none; margin:0; text-align:left; color:var(--body); font:17px/1.45 var(--serif); }
+.acara-place { display:grid; justify-items:center; gap:16px; margin-top:24px; }
+.paper .leaf .acara-place p { max-width:none; margin:0; text-align:center; color:var(--body); font:17px/1.45 var(--serif); }
 .acara-place :is(strong,span) { display:block; }
 .acara-place strong { font-size:19px; font-weight:600; }
 .acara-place p > span:first-child { color:var(--accent); }
 .acara-place a { padding:10px 20px; border-radius:4px; background:var(--btn); color:var(--btn-ink); font:600 17px/1.4 var(--serif); text-decoration:none; }
+
+/* ---------- The couple: each in an arched window, with their parents' names below ---------- */
+.mempelai-pair { text-align:center; }
+.mempelai p { margin:0; font:500 18.5px/1.5 var(--serif); color:var(--body); }
+.mempelai strong { display:block; font-size:20px; font-weight:600; }
+.mempelai strong span { display:inline-block; }
+.paper .leaf .mempelai h3 { margin:2px 0 8px; font:400 clamp(34px,10.6vw,54px)/1.1 var(--hand); letter-spacing:0; color:#ffdf9e; -webkit-text-stroke:.4px #ffdf9e; }
+.mempelai .mempelai-label { margin-top:16px; color:#f0c67f; font-style:italic; }
+/* Both crops share one scale (4.1 widths of the window to the drawing's height), so the two stay in proportion. */
+.potret { position:relative; width:min(62vw,232px); aspect-ratio:232/262; margin:0 auto; }
+.potret > i { position:absolute; inset:0; border-radius:50% 50% 12px 12px / 44% 44% 12px 12px;
+  background:radial-gradient(ellipse 70% 50% at 50% 46%,#ffe9b8cc,transparent),url('/assets/langit-senja.webp') center 24% / cover;
+  border:2px solid #f0c67f; outline:1px solid #f0c67f88; outline-offset:5px; box-shadow:0 18px 30px -12px #2c0616cc; }
+.potret > img:not(.potret-bunga) { position:absolute; bottom:2px; height:100%; width:auto; max-width:none; }
+.mempelai-wanita .potret > img:not(.potret-bunga) { left:50%; transform:translateX(-22.8%); clip-path:inset(0 56% 0 0); }
+.mempelai-pria .potret > img:not(.potret-bunga) { left:50%; transform:translateX(-76%); clip-path:inset(0 0 0 56%); }
+.potret-bunga { position:absolute; width:46%; height:auto; left:-13%; bottom:-7%; }
+.mempelai-pria .potret-bunga { left:auto; right:-13%; transform:scaleX(-1); }
+.mempelai-dan { display:block; margin:20px 0 22px; font:400 64px/1 var(--hand); color:#f0c67f; }
+@media (min-width:1100px) {
+  .mempelai-pair { margin-inline:-16px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:start; }
+  .potret { width:min(100%,196px); }
+  .mempelai-dan { align-self:center; margin:0 12px 0 0; }
+  .paper .leaf .mempelai h3 { font-size:clamp(24px,2.35vw,32px); white-space:nowrap; }
+}
+.paper .leaf .closing p { margin-inline:auto; text-align:center; }
+@media (max-width:360px) { .brand { font-size:20px; white-space:nowrap; } .mast nav { gap:8px; } }
+/* Two narrow columns on an upright tablet. */
+@media (min-width:701px) and (max-width:1023px) { .paper .leaf > h2 { font-size:clamp(25px,3.7vw,42px); } }
+/* The plate already says it; here it only disappeared into the blossoms. */
+.plate-caption { display:none; }

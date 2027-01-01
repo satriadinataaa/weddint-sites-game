@@ -28,7 +28,6 @@ function endIntro() {
 // Ornaments of the film: the medallion's other half, gold flecks and butterflies.
 const flock = $('.gate-flock');
 $('.gate-leaf.right img').after($('.gate-medal').cloneNode(true));
-document.querySelectorAll('.gate-leaf.right .gate-medal [id]').forEach(part => part.removeAttribute('id'));
 for (let i = 0; i < 40; i++) flock.append(document.createElement('i'));
 for (let i = 0; i < 5; i++) {
   const butterfly = document.createElement('span');
@@ -80,9 +79,9 @@ function steady() {
 }
 // The whole film lasts ten seconds, up to the last line of text. The carved gate opens (1 s) and the
 // camera walks through it and through a gapura (4.4 s) towards the rumah gadang. Banners rise along
-// the path (4.4 s), birds cross the sky (5 s), the house lights up (6.2 s), the couple arrives
-// (7.8 s) and their names are written (8.7 s). The house ends exactly where the opening page has it,
-// so one dissolves into the other.
+// the path (4.4 s), birds cross the sky (5 s), the house lights up (5.5 s). Then flowers
+// close in from the four corners (6.4 s) and open again around the couple (7.4 s), and their names
+// are written (8.8 s).
 async function playIntro() {
   const run = ++introRun;
   introAnimations.forEach(animation => animation.cancel());
@@ -180,8 +179,6 @@ async function playIntro() {
   });
   // The rest drift up around the couple as they arrive.
   const couple = $('.intro-couple').getBoundingClientRect();
-  const ring = couple.width * 1.02;
-  Object.assign($('.intro-halo').style, {width:ring + 'px', height:ring + 'px', left:couple.left + (couple.width - ring)/2 + 'px', top:couple.top + (couple.height - ring)*.45 + 'px'});
   flecks.slice(26).forEach((fleck, i) => {
     const x = couple.left + couple.width * (.5 + .62 * Math.sin(i * 2.4)) - width/2;
     const y = couple.bottom - couple.height * (.1 + .5 * ((i * 5) % 7) / 7) - height*.58, size = 3 + (i * 5) % 5;
@@ -190,7 +187,7 @@ async function playIntro() {
       {transform:'translate(' + x + 'px,' + y + 'px) rotate(45deg) scale(0)', opacity:0},
       {transform:'translate(' + (x + 10) + 'px,' + (y - height*.09) + 'px) rotate(135deg) scale(1)', opacity:.95, offset:.4},
       {transform:'translate(' + (x - 6) + 'px,' + (y - height*.2) + 'px) rotate(225deg) scale(.4)', opacity:0}
-    ], 7800 + (i % 7) * 90, 1500, 'ease-out');
+    ], 8150 + (i % 7) * 90, 1200, 'ease-out');
   });
   [[-.40,-.30,.9],[.42,-.36,1],[-.46,.10,.7],[.36,.06,.75],[.08,-.46,.6]].forEach(([x, y, size], i) => {
     const px = x * width, py = y * height, tilt = x < 0 ? -24 : 24;
@@ -210,14 +207,14 @@ async function playIntro() {
   // Birds rise from behind the house, pass the sun and leave over our heads.
   const flight = [[.25,.42,.4],[.5,.02,.75],[.8,-.32,1.15],[1.3,-.66,1.7]].map(([x, y, scale]) =>
     ({transform:'translate(' + (rest.left + rest.width*x) + 'px,' + (rest.top + rest.height*y) + 'px) scale(' + scale + ')'}));
-  add(birds, flight, 5000, 3400, 'cubic-bezier(.4,.1,.7,.8)');
-  add(birds, [{opacity:0},{opacity:1, offset:.12},{opacity:1}], 5000, 3400);
+  add(birds, flight, 4600, 2900, 'cubic-bezier(.4,.1,.7,.8)');
+  add(birds, [{opacity:0},{opacity:1, offset:.12},{opacity:1}], 4600, 2900);
   // The house welcomes its guests: windows light up from the door outwards, then the roof tips catch the light.
   roofLights.querySelectorAll('i').forEach((pane, i) =>
-    add(pane, [{opacity:0},{opacity:.7, offset:.35},{opacity:.45, offset:.55},{opacity:1}], 6150 + i*85, 520));
+    add(pane, [{opacity:0},{opacity:.7, offset:.35},{opacity:.45, offset:.55},{opacity:1}], 5500 + i*60, 460));
   roofLights.querySelectorAll('b').forEach((glint, i) =>
     add(glint, [{transform:'rotate(-20deg) scale(0)', opacity:0},{transform:'rotate(8deg) scale(1)', opacity:1, offset:.4},{transform:'rotate(40deg) scale(0)', opacity:0}],
-      6750 + (i >> 1)*150 + (i % 2)*40, 760));
+      5800 + (i >> 1)*110 + (i % 2)*40, 700));
   document.querySelectorAll('.gate-bloom').forEach((bloom, i) => {
     const flip = i ? 'scaleX(-1)' : 'scaleX(1)';
     add(bloom, [
@@ -225,15 +222,20 @@ async function playIntro() {
       {transform:flip + ' translate(0,0) rotate(0deg) scale(1)', opacity:1}
     ], 4400 + i*180, 1500, 'cubic-bezier(.2,.8,.2,1)');
   });
-  add('.gate-view', [{opacity:1},{opacity:0}], 7700, 950);
-  add('.intro-halo', [{opacity:0, transform:'scale(.7)'},{opacity:1, transform:'scale(1)', offset:.45},{opacity:0, transform:'scale(1.1)'}], 7750, 2200, 'ease-out');
-  add('.intro-halo svg', [{transform:'rotate(0deg)'},{transform:'rotate(50deg)'}], 7750, 2200, 'linear');
-  add('.intro-couple', [{opacity:0, transform:'translateY(26px)'},{opacity:1, transform:'none'}], 7850, 1000, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'});
+  // Flowers grow in from the four corners and the camera passes between them, while the village
+  // deepens into the opening page: both show the same house in the same place.
+  document.querySelectorAll('.gate-corner').forEach((corner, i) => add(corner, [
+    {transform:'translate(-62%,62%) rotate(-14deg) scale(.8)', easing:'cubic-bezier(.2,.7,.3,1)'},
+    {transform:'translate(-4%,4%) rotate(0deg) scale(1.12)', offset:.46, easing:'cubic-bezier(.6,0,.8,.5)'},
+    {transform:'translate(-120%,120%) rotate(10deg) scale(1.9)'}
+  ], 6350 + i*70, 2250, 'linear'));
+  add('.gate-view', [{opacity:1},{opacity:0}], 7100, 850, 'cubic-bezier(.45,0,.4,1)');
+  add('.intro-couple', [{transform:'translateY(20px) scale(.965)'},{transform:'none'}], 7300, 1400, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'});
   // The text only becomes reachable when it starts to appear.
-  add(gate, [], 0, 8350).onfinish = () => welcome.classList.remove('opening');
+  add(gate, [], 0, 8600).onfinish = () => welcome.classList.remove('opening');
   const names = $('#introNames');
   [...$('.intro-copy').children].filter(line => line !== names).forEach((line, i) =>
-    add(line, [{opacity:0, transform:'translateY(14px)'},{opacity:1, transform:'none'}], [8350,8500,9050,9130,9200][i], 800, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'}));
+    add(line, [{opacity:0, transform:'translateY(14px)'},{opacity:1, transform:'none'}], [8600,8680,9080,9150,9200][i], 800, 'cubic-bezier(.2,.7,.2,1)', {fill:'backwards'}));
   // The names appear from left to right, as if written; every line of a long name in turn.
   const text = document.createRange();
   text.selectNodeContents(names);
@@ -248,9 +250,9 @@ async function playIntro() {
   });
   if (rows.length) {
     const pen = 'cubic-bezier(.35,.2,.55,.9)';
-    add(names, strokes, 8650, 1250, pen, {fill:'backwards'});
-    add(penTip, tip, 8650, 1250, pen);
-    add(penTip, [{opacity:0},{opacity:1, offset:.12},{opacity:1, offset:.8},{opacity:0}], 8650, 1250);
+    add(names, strokes, 8800, 1150, pen, {fill:'backwards'});
+    add(penTip, tip, 8800, 1150, pen);
+    add(penTip, [{opacity:0},{opacity:1, offset:.12},{opacity:1, offset:.8},{opacity:0}], 8800, 1150);
   }
   // One clock for the banners, which also stops when the film is paused.
   const clock = add(gate, [], 0, 10000);
@@ -258,7 +260,7 @@ async function playIntro() {
     paintBanners(1500); // drawn once behind the veil, so nothing has to be set up during the film
     (function wave() {
       if (run !== introRun || gate.hidden) return;
-      if (gate.classList.contains('playing') && clock.currentTime < 8700) paintBanners(Math.max(0, clock.currentTime - 4400));
+      if (gate.classList.contains('playing') && clock.currentTime < 7950) paintBanners(Math.max(0, clock.currentTime - 4400));
       requestAnimationFrame(wave);
     })();
   }
